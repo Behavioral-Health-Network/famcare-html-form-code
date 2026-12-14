@@ -275,6 +275,11 @@ function GetProvList() {
 		f.PrimaryProviderCode.length=1;
 		f.PrimaryProviderCode.options[0].text="(Please Select a Parent Agency)";
 		f.PrimaryProviderCode.options[0].value="";
+
+		f.ProgramWorker.length = 1;
+        f.ProgramWorker.options[0].text = "(Please Select a Parent Agency)";
+        f.ProgramWorker.options[0].value = "";
+
 		return functionreturnvalue;
 	}
 
@@ -305,12 +310,23 @@ function GetProvList() {
         f.PrimaryProviderCode.options[0].text="Wait while retrieving information....";
         f.PrimaryProviderCode.options[0].value="";
 
+        f.ProgramWorker.length = 1;
+        f.ProgramWorker.options[0].text = "Wait while retrieving information....";
+        f.ProgramWorker.options[0].value = "";
+
         var iwhere="";
         var SQL1=escape("SELECT PROVIDER.ProviderCode,PROVIDER.PROVIDERNAME FROM PROVIDER WHERE PROVIDER.DOCREVNO=' 0 ' And (CharIndex('"+f.Region.value+"',Provider.ParentOrganization) > 0) ORDER BY PROVIDERNAME");
 	var SQL2=escape("Select Code, [Description] From ClosingReasons_Base Where DocRevNo = ' 0 ' And ((CharIndex('"+f.Region.value+"',PROVIDERLIST) > 0 or Code='||FIELDVALUE ClosingReason||') And [Statusdesc] = 'Active') Order by [Description]");
 	var SQL3=escape("SELECT DOCSERNO,PATHWAYNAME FROM PATHWAY WHERE DOCREVNO=' 0 ' AND (CharIndex('"+f.Region.value+"',PROVIDERLIST) > 0 or DOCSERNO = '^^FIELDVALUE PATHWAY^^') ORDER BY PATHWAYNAME");
-        var fullhlink="genfunc.exe?FULLFUNCTION^PULLDATA|JAVASCRIPT(MULTIARRAY)|IDENTIFIER1(W)|IDENTIFIER2(ClosingReason)|IDENTIFIER3(PATHWAY)|ERROR(SUPPRESS)|SQL1("+SQL1+")|SQL2("+SQL2+")|SQL3("+SQL3+")|SESSIONID(||SESSIONID||)|POPULATEFUNCTION1(PopProvs)|POPULATEFUNCTION2(PopDropDown)|POPULATEFUNCTION3(PopDropDown)|SUBMITTIME("+Date()+")^";
-        parent.fvalidate.location=fullhlink;
+
+        var programField = "";
+
+        switch (f.Region.value) {case "100005":programField = "DDBCR"; break; case "100006":programField = "DDEPICC"; break; case "100012":programField = "DDLINCSNAV"; break; case "100013":programField = "DDYERE"; break; case "100033":programField = "DDERE"; break; case "100034":programField = "DDComplexCare"; break;}
+
+	var SQL4 = escape("SELECT DISTINCT EMPLOYEENUMBER, " + "CONCAT(Q_HRFORM.LASTNAME,', ',Q_HRFORM.FIRSTNAME), " + "Q_HRFORM.LASTNAME, Q_HRFORM.FIRSTNAME " + "FROM (Q_HRFORM INNER JOIN UserID " + "ON Q_HRFORM.FamCareUserID=UserID.UserID) " + "INNER JOIN SecurityGroupsMembers " + "ON UserID.UserID=SecurityGroupsMembers.GroupMember " + "WHERE (" + "SecurityGroupsMembers.GroupName='Therapists or Clinicians' " + "OR SecurityGroupsMembers.GroupName='CASE WORKERS' " + "OR SecurityGroupsMembers.GroupName='Case Worker or Social Worker Supervision'" + ") " + "AND Q_HRFORM.LASTNAME<>'' " + "AND AccountStatus='Active' " + "AND (ExcludeFromLicenseCount IS NULL OR ExcludeFromLicenseCount<>'Yes') " + "AND Q_HRFORM." + programField + "='ON' " + "ORDER BY Q_HRFORM.LASTNAME, Q_HRFORM.FIRSTNAME");
+ 
+        var fullhlink="genfunc.exe?FULLFUNCTION^PULLDATA|" + "JAVASCRIPT(MULTIARRAY)|" + "IDENTIFIER1(W)|" + "IDENTIFIER2(ClosingReason)|" + "IDENTIFIER3(PATHWAY)|" + "IDENTIFIER4(ProgramWorker)|" + "ERROR(SUPPRESS)|" + "SQL1(" + SQL1 + ")|" + "SQL2(" + SQL2 + ")|" + "SQL3(" + SQL3 + ")|" + "SQL4(" + SQL4 + ")|" + "SESSIONID(||SESSIONID||)|" + "POPULATEFUNCTION1(PopProvs)|" + "POPULATEFUNCTION2(PopDropDown)|" + "POPULATEFUNCTION3(PopDropDown)|" + "POPULATEFUNCTION4(PopDropDown)|" + "SUBMITTIME(" + Date() + ")^";
+        parent.fvalidate.location = fullhlink;
         return functionreturnvalue;
 }
 
@@ -1416,12 +1432,18 @@ GetProvList = function() {
        <input type="text" name="PROVIDERLOCATION" size="12">   ||STARTSTRIP||(if not specified,
        will use provider location table)||ENDSTRIP||&nbsp;
      </li>
-    <li id="_gvtProgramWorker">
+    <!-- <li id="_gvtProgramWorker">
       <strong>||FIELDTAG ProgramWorker||Program Worker||ENDFIELDTAG|| : </strong>
       <select size="1"  name="ProgramWorker" onchange="UpdateProgramWorker()"  style="background-color:#FDFDD3" >
         <option value="||SELECT DISTINCT EMPLOYEENUMBER, Q_HRFORM.[LASTNAME] + ', ' + Q_HRFORM.[FIRSTNAME],Q_HRFORM.[LASTNAME] ,Q_HRFORM.[FIRSTNAME] FROM (Q_HRFORM Inner Join UserID on Q_HRFORM.FamCareUserID=UserID.UserID) Inner join SecurityGroupsMembers on UserId.UserId=SecurityGroupsMembers.GroupMember WHERE (SecurityGroupsMembers.GroupName='Therapists or Clinicians' or SecurityGroupsMembers.GroupName='CASE WORKERS' or SecurityGroupsMembers.GroupName='Case Worker or Social Worker Supervision') And Q_HRFORM.PrivateProvider='^^PRIVATEPROVIDER^^' And (Q_HRFORM.[LASTNAME]&lt;&gt;'' And AccountStatus='Active' And (ExcludeFromLicenseCount IS NULL OR ExcludeFromLicenseCount&lt;&gt;'Yes')) Or EMPLOYEENUMBER='^^FIELDVALUE ProgramWorker^^' ORDER BY Q_HRFORM.[LASTNAME]||" selected="selected">||CHOICETABLESQLD||</option>
       </select>
-    </li>
+    </li> -->
+<li id="_gvtProgramWorker">
+  <strong>||FIELDTAG ProgramWorker||Program Worker||ENDFIELDTAG|| : </strong>
+  <select size="1" name="ProgramWorker" onchange="UpdateProgramWorker()" style="background-color:#FDFDD3">
+    <option value="||SELECT DISTINCT EMPLOYEENUMBER, Q_HRFORM.[LASTNAME] + ', ' + Q_HRFORM.[FIRSTNAME], Q_HRFORM.[LASTNAME], Q_HRFORM.[FIRSTNAME] FROM (Q_HRFORM INNER JOIN UserID ON Q_HRFORM.FamCareUserID = UserID.UserID) INNER JOIN SecurityGroupsMembers ON UserID.UserID = SecurityGroupsMembers.GroupMember WHERE ((SecurityGroupsMembers.GroupName = 'Therapists or Clinicians' OR SecurityGroupsMembers.GroupName = 'CASE WORKERS' OR SecurityGroupsMembers.GroupName = 'Case Worker or Social Worker Supervision') AND Q_HRFORM.PrivateProvider = '^^PRIVATEPROVIDER^^' AND (Q_HRFORM.[LASTNAME] <> '' AND AccountStatus = 'Active' AND (ExcludeFromLicenseCount IS NULL OR ExcludeFromLicenseCount <> 'Yes')) AND EXISTS (SELECT 1 FROM Provider Program WHERE Program.ProviderCode = '^^FIELDVALUE Region^^' AND Program.DocRevNo = ' 0 ' AND ((Program.ProviderName LIKE 'BCR -%' AND Q_HRFORM.DDBCR = 'On') OR (Program.ProviderName LIKE 'EPICC -%' AND Q_HRFORM.DDEPICC = 'On') OR ((Program.ProviderName = 'Complex Care' OR Program.ProviderName LIKE 'Complex Care -%') AND Q_HRFORM.DDComplexCare = 'On') OR (Program.ProviderName LIKE 'LINCS NAV -%' AND Q_HRFORM.DDLINCSNAV = 'On') OR (Program.ProviderName LIKE 'YERE -%' AND Q_HRFORM.DDYERE = 'On') OR (Program.ProviderName LIKE 'ERE -%' AND Q_HRFORM.DDERE = 'On')))) OR EMPLOYEENUMBER = '^^FIELDVALUE ProgramWorker^^' ORDER BY Q_HRFORM.[LASTNAME], Q_HRFORM.[FIRSTNAME]||" selected="selected">||CHOICETABLESQLD||</option>
+  </select>
+</li>
 
     </ul>
 <br>

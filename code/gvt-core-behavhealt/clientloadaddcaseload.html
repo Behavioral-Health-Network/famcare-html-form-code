@@ -1,0 +1,38 @@
+<html>
+
+<head>
+<title>Case Load Build Add Form</title>
+</head> 
+ <PREADD SETPARM CURRENTSERIAL="||PREGENDOCSERNO||">
+<PREEDIT SETPARM CURRENTSERIAL="||FIELDVALUE DOCSERNO||">
+ <PREADD SETPARM CURRENTPARENT="||SCREENPARM PARENTSERIAL||">
+<PREEDIT SETPARM CURRENTPARENT="||FIELDVALUE PARENTDOCSERNO||">
+
+<PREADD UPDATEQUERY DUMMY1="DELETE FROM USERCASELOAD WHERE USERID='||USERID||' AND CLIENTNUMBER='||SCREENPARM CLIENTNUMBER||' And IsNull(BeginDate)">
+<PREADD SET ISINCASELOAD="||LOADFIELDS Select UserID From UserCaseLoad Where UserID='^^USERID^^' And ClientNumber='^^SCREENPARM CLIENTNUMBER^^' and IsNull(EndDate)||||LOADCURRENTALWAYS (0)||">
+<PREADD UPDATEQUERY DUMMY1="INSERT INTO USERCASELOAD (USERID,CLIENTNUMBER,BEGINDATE,BEGINTIME) Select '||USERID||','||SCREENPARM CLIENTNUMBER||','||DATE||','||TIME||' Where '||ISINCASELOAD||'=''">
+
+
+<script language="Javascript">
+
+function startup() {
+     functionreturnvalue=null;
+     if ("||SCREENPARM VIEWCASELOAD||"=="") {
+           alert("Client ||SCREENPARM CLIENTNUMBER|| has been added to your caseload");
+           return functionreturnvalue;
+     }
+     var hlink="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(CASELOADCLIENTMENU)|CLIENTNUMBER(||CLIENTNUMBER||)|SETVALUE(CLIENTNUMBER)|SESSIONID(||SESSIONID||)|TIMER("+cstrjis(Date())+")^";
+     parent.window.main.location=hlink;
+     return functionreturnvalue;
+}
+
+</script>
+
+<body onLoad="startup()">
+<form action="genfunc.exe" method="post">
+<h3 align="center">Please Wait While The Client Demographic Screen Is Loaded</h3>
+</form>
+</body>
+</html>
+
+

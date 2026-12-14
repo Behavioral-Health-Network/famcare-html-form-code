@@ -1,0 +1,393 @@
+<html>
+
+<head>
+<title>HRForm Dynamic Entry</title>
+</head>
+
+<POSTADD SET TARGETDDFIELD="">
+<POSTADD SET TARGETDROPDOWN="">
+
+<script language="JavaScript">
+
+function SetProvAddress() {
+	functionreturnvalue = null;
+	var f = document.forms[0];
+	var totalelements = 0;
+///PULLDATA Select p.ProviderCode, p.ProviderName, p.Address, p.City, p.State, p.Zip From Q_Provider p Inner Join ProviderHeirarchy on p.ProviderCode=ProviderHeirarchy.ProviderCode Left Join Client c On c.ProviderCodeClient = p.ProviderCode and c.DocRevNo = ' 0 ' Where c.ClientNumber Is Null And AllowableProvider='||PROVIDERCODE||' Order By p.ProviderName
+	if (totalelements > 0) {
+		for (var x = 1; x <= totalelements; x++) {
+			if (results[x][1] == f.HRProviderCode.value) {
+				if (f.HRProviderName.value != "") {
+					// check msgbox (yes/no) to confirm (ok/cancel) wording
+					var msgtemp = confirm("Overwrite Existing Provider Information?");
+					if (msgtemp) { xx = 1 } else { xx = 7 }
+					if (xx == 7) {
+						return functionreturnvalue;
+					}
+				}
+				f.HRProviderName.value = results[x][2];
+				f.Street.value = results[x][3];
+				f.City.value = results[x][4];
+				f.State.value = results[x][5];
+				f.ZipCode.value = results[x][6];
+				if(results[x][5] != ""){
+					GetCountyList(f.State,'CountyCode');
+				}
+			}
+		}
+	}
+	return functionreturnvalue;
+}
+
+function submitit() {
+	functionreturnvalue = null;
+	var f = document.forms[0];
+	if(f.HRName.value == ""){
+		alert("Please Enter a First and Last Name separated by a space.");
+		f.HRName.focus();
+		return functionreturnvalue;
+	}
+	var TheName = new String(f.HRName.value);
+	var tt = TheName.indexOf(" ");
+	if(tt == -1){
+		alert("Please Enter a First and Last Name separated by a space.");
+		f.HRName.focus();
+		return functionreturnvalue;
+	}
+	f.LastName.value = TheName.substr(tt+1,1000);
+	f.FirstName.value = TheName.substr(0,tt);
+	if (f.LastName.value == "") {
+		alert("Please Enter a First and Last Name separated by a space.");
+		return functionreturnvalue;
+
+	}
+	if (f.FirstName.value == "") {
+		alert("Please Enter a First and Last Name separated by a space.");
+		return functionreturnvalue;
+	}
+	if ("||TARGETDDFIELD||" != "") {
+		var Ctrl = parent.window.opener.document.forms[0].elements["||TARGETDDFIELD||"];
+		var FieldString = new String("||TARGETDDFIELD||");
+        if('||CHOICETABLESEARCHVERSION||' == '2') {
+        FieldString = '_' + FieldString;
+        Ctrl = parent.window.opener.document.forms[0].elements["_||TARGETDDFIELD||ajax"];
+        }
+		if(FieldString.substr(0,1) == "_"){
+			Ctrl.value = f.LastName.value + ', ' + f.FirstName.value;
+			FieldString = FieldString.substr(1,200);
+			Ctrl = parent.window.opener.document.forms[0].elements[FieldString];
+			Ctrl.value = f.EmployeeNumber.value;
+		} else {
+			Ctrl.length = 1;
+			Ctrl.options[0].value = f.EmployeeNumber.value;
+			Ctrl.options[0].text = f.LastName.value + ", " + f.FirstName.value;
+			Ctrl.selectedIndex = 0;
+		}
+		var Ctrl2 = parent.window.opener.document.forms[0].elements["_FORMNAME"];
+		f.UserEntryForm.value = Ctrl2.value;
+
+
+        if ("||TARGETDDFIELD||" == "ReferralPerson") {
+            // change to try to populate cell phone if named different things on the base form.
+            try {
+                parent.window.opener.document.forms[0].ReferralPersonCell.value = f.cellularPhone.value;
+            } catch (e) { }
+            try {
+                parent.window.opener.document.forms[0].ReferralPersonCellPhone.value = f.cellularPhone.value;
+            } catch (e) { }
+            parent.window.opener.document.forms[0].ReferralPersonPhone.value = f.OfficeNumber.value;
+            parent.window.opener.document.forms[0].ReferralPersonFax.value = f.FAXNumber.value;
+            parent.window.opener.document.forms[0].ReferralPersonEmail.value = f.EMailAddress.value;
+        }
+        try{
+			parent.window.opener.HRDynamicCallBack(FieldString);
+		} catch(e) {}
+        }
+        f.submit();
+        return functionreturnvalue;
+    }
+
+function GetCountyList(SelectField, fielddest) {
+        functionreturnvalue = null;
+        try {
+            var j = SelectField.value;
+        }
+        catch (e) { }
+        if (j == "") {
+            alert("Must select a State first");
+            return functionreturnvalue;
+        }
+        var sql = escape("SELECT Code,Description FROM Counties WHERE State='" + j + "' order by Description");
+        var fullhlink = "genfunc.exe?FULLFUNCTION^PULLDATA|JAVASCRIPT(MULTIARRAY)|IDENTIFIER("+fielddest+")|ERROR(SUPPRESS)|SQL(" + sql + ")|SESSIONID(||SESSIONID||)|POPULATEFUNCTION(PopCountyList)|SUBMITTIME(" + rightjis(cstrjis(Date()), 5) + ")^";
+        parent.fvalidate.location = fullhlink;
+        return functionreturnvalue;
+    }
+
+    function PopCountyList(numelementsper, totalelements, identifier, results) {
+        functionreturnvalue = null;
+
+        var ctrl = document.forms[0].elements[identifier];
+        ctrl.length = 1;
+        ctrl.options[0].text = "(Please select)";
+        ctrl.options[0].value = "";
+        for (var x = 1; x <= totalelements; x++) {
+            ctrl.length = ctrl.length + 1;
+            ctrl.options[ctrl.length - 1].text = results[x][2];
+            ctrl.options[ctrl.length - 1].value = results[x][1];
+        }
+        ctrl.selectedIndex = 0;
+        if (totalelements == 0) {
+            ctrl.length = 1;
+            ctrl.options[0].text = "No Selections for this Option";
+            ctrl.options[0].value = "";
+        }
+        return functionreturnvalue;
+    }
+
+function startup() {
+	var f = document.forms[0];
+	f.CountyCode.length = 1;
+	f.CountyCode.options[0].text = "(Please Select State)";
+	//TASK:  00E20170719145508192 Match the default state on a new form to the state of the main provider
+	///PULLDATA SELECT State FROM provider where docrevno=' 0 ' and providercode = '100001'
+	var ProvState = new String(||SetCountyTable||);
+	if(ProvState.indexOf(results[1][1]) >= 0) {
+		f.State.value = results[1][1];
+		return;
+	}
+	var stateid="";
+	try {stateid = parent.window.opener.document.forms[0].normalState.value} catch (e) { }
+	try {if(stateid=="")
+		{stateid=parent.window.opener.document.forms[0].normalState.value;
+	}
+	} catch (e) { }
+	if(stateid!="") {
+		f.State.value = stateid;
+		GetCountyList(f.State,'CountyCode')
+	}
+}
+
+function ajaxHRNamecallbackactive(p,r) {
+//1-'' As TheBlank, 2-EmployeeNumber, 3-LastName, 4-FirstName, 5-MI, 6-TitleCredentials, 7-STREET, 8-City, 9-County, 10-State, 11-ZipCode, 12-OfficeNumber, 13-cellularPhone, 14-FaxNumber, 15-EMailAddress
+	if(p>0) {
+		var t="<font size=3><b>Click on the Name to Select</b></font><table border=1 cellspacing=0 cellpadding=2 width=100% bgcolor=#FFFFFF class='summary'><thead><tr>";
+		var bgcolor = "#f4f9f5";
+		t=t+"<th width=\"20%\"><b>Name (Click to Select)</b></th>";
+		t=t+"<th><b>Street</b></th>";
+		t=t+"<th><b>City</b></th>";
+		t=t+"<th><b>County</b></th>";
+		t=t+"<th><b>State, Zip</b></th>";
+		t=t+"<th><b>Cell Phone</b></th>";
+		t=t+"<th><b>Office Phone</b></th>";
+		t=t+"<th><b>Email Address</b></th></tr></thead><tbody>";
+		t=t+"<tr>";
+		for (x=1; x<=p; x++) {
+			if(bgcolor == "#f4f9f5") {
+				bgcolor = "ffffff";
+			} else {
+				bgcolor = "#f4f9f5";
+			}
+			var TheName = r[x][4] + " " + r[x][3];
+			if(r[x][6] != ""){
+				//TheName = r[x][6] + " " + TheName;
+			}
+			t=t+"<tr><td width=\"20%\" bgcolor="+bgcolor+"><a href=\"javascript:void selectclient('"+r[x][2] +"','"+ r[x][3] +"','"+ r[x][4] +"','"+ r[x][13] +"','"+ r[x][12] +"','"+ r[x][14] +"','"+ r[x][15] +"')\">"+ TheName +"</a></td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][7]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][8]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][9]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][10]+", "+r[x][11]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][12]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][13]+"</td>";
+			t=t+"<td bgcolor="+bgcolor+">"+r[x][15]+"</td></tr>";
+		}
+		t=t+"</tbody></table>";
+		document.getElementById("activecount").innerHTML=t;
+	} else {
+		document.getElementById("activecount").innerHTML="";
+	}
+}
+
+function SetAjax() {
+	document.getElementById("activecount").innerHTML = "";
+}
+
+function selectclient(TheHRNum, LName, FName, CPhone, OPhone, FaxNum, EmailAdd) {
+        functionreturnvalue = null;
+        var f = document.forms[0];
+
+        if ("||TARGETDDFIELD||" != "") {
+		var Ctrl = parent.window.opener.document.forms[0].elements["||TARGETDDFIELD||"];
+		var FieldString = new String("||TARGETDDFIELD||");
+        if('||CHOICETABLESEARCHVERSION||' == '2') {
+        FieldString = '_' + FieldString;
+        Ctrl = parent.window.opener.document.forms[0].elements["_||TARGETDDFIELD||ajax"];
+        }
+		if(FieldString.substr(0,1) == "_"){
+			Ctrl.value = LName + ', ' + FName;
+			FieldString = FieldString.substr(1,200);
+			Ctrl = parent.window.opener.document.forms[0].elements[FieldString];
+			Ctrl.value = TheHRNum;
+		} else {
+			Ctrl.length = 1;
+			Ctrl.options[0].value = TheHRNum;
+			Ctrl.options[0].text = LName + ", " + FName;
+			Ctrl.selectedIndex = 0;
+		}
+	}
+
+
+	if ("||TARGETDDFIELD||" == "ReferralPerson") {
+		// change to try to populate cell phone if named different things on the base form.
+		try {
+			parent.window.opener.document.forms[0].ReferralPersonCell.value = CPhone;
+		} catch (e) { }
+		try {
+			parent.window.opener.document.forms[0].ReferralPersonCellPhone.value = CPhone;
+		} catch (e) { }
+		parent.window.opener.document.forms[0].ReferralPersonPhone.value = OPhone;
+		parent.window.opener.document.forms[0].ReferralPersonFax.value = FaxNum;
+		parent.window.opener.document.forms[0].ReferralPersonEmail.value = EmailAdd;
+	}
+        try{
+			parent.window.opener.HRDynamicCallBack(FieldString);
+		} catch(e) {}
+	parent.window.close()
+	return functionreturnvalue;
+}
+
+function FormatAutoPhone(fldname) {
+        var ph = document.forms[0].elements(fldname).value;
+        // clear out punctuation so only numbers are left
+        while (ph.indexOf(" ") >= 0 || ph.indexOf("-") >= 0 || ph.indexOf("(") >= 0 || ph.indexOf(")") >= 0 || ph.indexOf(".") >= 0) {
+            ph = ph.replace(' ', '').replace('-', '').replace('(', '').replace(')', '').replace('.', '');
+        }
+                
+        var idx = 0;
+        var phoneformat = "||SV PHONENUMBERFORMAT||";
+        var result = "";
+        var idx2 = 0;        
+        
+        while (idx <= phoneformat.length) {          
+          if (phoneformat.substring(idx, idx+1) == "#") {
+            result += ph.substring(idx2,idx2+1);
+            idx2++;
+          }
+          else { 
+            result += phoneformat.substring(idx,idx+1);
+          }              
+          idx++;
+        }   
+                
+        document.forms[0].elements(fldname).value = result;
+        return;
+    }
+
+
+</script>
+||INCLUDE REMOVEAPOSTROPHE.HTM||
+
+<body onLoad="startup()">
+<form method="POST" action="genfunc.exe">
+  <input type="hidden" name="DOCSERNO" value="||DOCSERNO||">
+  <input type="hidden" name="PREGENDOCSERNO" value="||PREGENDOCSERNO||">
+  <input type="hidden" name="SESSIONID" value="||SESSIONID||">
+  <input type="hidden" name="TABLENAME" value="HRFORM">
+  <input type="hidden" name="FUNCTION" value="SAVE">
+  <input type="hidden" name="VISITDT" value="||DATE||">
+  <input type="hidden" name="VISITTM" value="||TIME||">
+  <input type="hidden" name="_NOGEN" value="Use HRForm">
+  <input type="hidden" name="UserEntry" value="Yes">
+  <input type="hidden" name="DATE" value="||DATE||">
+  <input type="hidden" name="EmpStatus" value="Active">
+  <input type="hidden" name="UserEntryForm" value="">
+  <input type="hidden" name="AUTOCLOSE" value="YES">
+  <input type="hidden" name="LastName" value="YES">
+  <input type="hidden" name="FirstName" value="YES">
+  <input type="hidden" name="||TARGETDROPDOWN||" value ="ON">
+  <input type="hidden" name="ClientNumber" value="||CLIENTNUMBER||">
+  <input type="hidden" name="_NOSPELLCHECK" value="Yes">
+    
+  <h1><span>Add Drop Down Name</span> (enter as much information as possible)</h1>
+    <div class="extrawidecol">
+    <div class="deflist">
+    <div class="term">New Name Details</div>
+    <div class="def highlighted">
+      <ul>
+        <li><strong>Employee Number : </strong><input type="text" name="EmployeeNumber" size="6" value="||HRFORM|EMPLOYEENUMBER||" onfocus="document.forms[0].TitleCredentials.focus()"></li>
+        <li><strong>Title/Credentials : </strong><select name="TitleCredentials" size="1">
+        <option selected value="||||">Select</option>
+        <option value="NA">NA</option>
+        <option value="Mr">Mr</option>
+        <option value="Mrs">Mrs</option>
+        <option value="Miss">Miss</option>
+        <option value="Ms">Ms</option>
+        <option value="MD">MD</option>
+        <option value="PhD">PhD</option>
+        <option value="EdD">EdD</option>
+        <option value="RN">RN</option>
+        <option value="LPN">LPN</option>
+        <option value="Other ----->">Other -----></option>
+      </select> <input type="text" name="CredentialsOther" size="40"></li>
+
+
+         <li><strong>Name (First Last) : </strong><input type="text" name="HRName" size="30" onKeyDown="SetAjax()">||AJAX SELECT Distinct TOP 20 '' As Blank, HRForm.EmployeeNumber, LastName, FirstName, MI, TitleCredentials, STREET, City, Counties.Description, HRFORM.State, ZipCode, OfficeNumber, cellularPhone, FAXNumber, EMailAddress From HRForm Left Join Counties on HRForm.CountyCode=Counties.Code Where HRForm.DocrevNo=' 0 ' And HRFORM.PrivateProvider='^^PRIVATEPROVIDER^^' And ((HRForm.LastName Like '%^^TYPEVALUE^^%' or HRForm.FirstName Like '%^^TYPEVALUE^^%') Or (Case When CharIndex(' ','^^TYPEVALUE^^') > 0 Then Case When CharIndex(RTrim(LTrim(SubString('^^TYPEVALUE^^',1,CharIndex(' ','^^TYPEVALUE^^')))),HRForm.FirstName) > 0 And CharIndex(SUBSTRING('^^TYPEVALUE^^',CharIndex(' ','^^TYPEVALUE^^')+1,1000),HRForm.LastName) > 0 Then 1 Else 0 End Else 0 End) > 0) Order By HRFORM.FirstName, HRForm.LastName||&nbsp;&nbsp;<input type="hidden" name="HRName_hidden" id="HRName_hidden"><br><span id="activecount">&nbsp;</span></li>
+
+
+        <li><strong>MI :&nbsp;</strong><input type="text" name="MI" size="2"> Suffix :&nbsp;
+         <select name="Suffix" size="1">
+           <option value="||||" selected>NA</option>
+           <option value="Jr">Jr</option>
+           <option value="Sr">Sr</option>
+           <option value="II">II</option>
+           <option value="III">III</option>
+           <option value="IV">IV</option>
+           <option value="V">V</option>
+         </select></li>
+      </ul>
+</div>
+    <div class="term">Facility / Employer / Provider</div>
+    <div class="def">
+      <ul>
+        <li><strong>Select Name : </strong><select size="1" onChange="SetProvAddress()" name="HRProviderCode" id="HRProviderCode">
+        <option value="||Select p.ProviderCode, p.ProviderName From Q_Provider p Inner Join Providerheirarchy on p.ProviderCode=ProviderHeirarchy.ProviderCode Left Join Client c On c.ProviderCodeClient = p.ProviderCode and c.DocRevNo = ' 0 ' Where c.ClientNumber Is Null And p.ProviderStatus='Active' and (AllowableProvider='^^PROVIDERCODE^^') Order By p.ProviderName||" selected="selected">||CHOICETABLESQLD||</option>
+        </select></li>
+        <li><strong>Or</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</li>
+        <li><strong>Enter Name : </strong><input type="text" name="HRProviderName" size="40" onChange="RemoveApostrophe(this)"></li>
+        <li><strong>Street :&nbsp;</strong><input type="text" name="Street" size="35"> City :&nbsp;<input type="text" name="City" size="20">
+        <li><strong>State :&nbsp;</strong><select size="1" name="State" onchange="GetCountyList(this,'CountyCode')">
+             <option value="||SELECT Code, Description From StatesUS Where (Status='Active' or Status='' or Status='1' or  Code='^^FIELDVALUE STATE^^') and code in(^^SetCountyTable^^) Order By Description||" selected="selected">||CHOICETABLESQLD||</option>
+             </select>
+        <li><strong>County :&nbsp;</strong><select name="CountyCode" size="1">
+        <option value="||Select Code, Description+', '+State From Counties Where (Status='Active' or Status='' or Status='1' or Code='^^FIELDVALUE CountyCode^^')  AND [State]='^^FIELDVALUE STATE^^'  Order By Description||">||CHOICETABLESQLD||</option>
+      </select></li>
+      <li>  <strong> Zip :&nbsp;</strong><input type="text" name="ZipCode" size="10"></li>
+      </ul>
+    </div>
+    <div class="term">Phone Number(s)/Email</div>
+    <div class="def highlighted">
+      <ul>
+        <li id="_gvtCellphone"><strong>Cell Phone : </strong><input type="text" name="cellularPhone" size="15" onblur="FormatAutoPhone('cellularPhone')"></strong>
+        <li id="_gvtOfficeNumber"><strong>Office :&nbsp;</strong><input type="text" name="OfficeNumber" size="15" onblur="FormatAutoPhone('OfficeNumber')"> Extension :&nbsp;<input type="text" name="Extension" size="5"></li>
+        <li id="_gvtFaxnumber"><strong>FAX Number :&nbsp;</strong><input type="text" name="FAXNumber" size="15" onblur="FormatAutoPhone('FAXNumber')"></li>
+        <li id="_gvtPager"><strong>Pager :&nbsp;</strong><input type="text" name="Pager" size="15"></li>
+        <li id="_gvtEmailaddress"><strong>Email Address :&nbsp;</strong><input type="text" name="EMailAddress" size="40"></li>
+       </ul>
+    </div>
+    <div id="_gvtOtherInformation" class="term">Other Information</div>
+    <div class="def">
+       <ul>
+          <li id="_gvtBarNumber"><strong>||FIELDTAG BarNumber||Bar Number:||ENDFIELDTAG||</strong><input type="text" name="BarNum" size="30"> (if applicable)</li>
+          <li id="_gvtWorkerLoadNumber"><strong>||FIELDTAG WorkerLoadNumber||Worker Load Number:||ENDFIELDTAG||</strong><input type="text" name="WorkerLoadNumber" size="15"></li>
+       </ul>
+    </div>
+  <div align="center">||Signatures||<br>
+  Signature :&nbsp;<input type="password" name="Signature" size="20"><br>
+  Click on your browser's Back button to cancel this record or<br>
+  <b>(* Required Fields)</b><br>
+  <input type="button" value="Save" name="B1" onclick="submitit()"></div
+  </div>
+  </div>
+  </div>
+</form>
+</body>
+</html>

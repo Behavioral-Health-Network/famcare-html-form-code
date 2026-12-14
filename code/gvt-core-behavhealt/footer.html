@@ -1,0 +1,2168 @@
+<html>
+
+<head>
+	<title>Visions Server</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+	<p>&copy; ||YEAR|| ||STARTSTRIP|ALWAYS|xx|x^^SV FOOTERSUPPORTNAME^^x||||SV FOOTERSUPPORTNAME||||ENDSTRIP||||STARTDISPLAY|ALWAYS|xx|x^^SV FOOTERSUPPORTNAME^^x||<a target="_blank" href="https://www.globalvisiontech.com/contact/" title="Contact Us">Global Vision Technologies, Inc.</a>||ENDDISPLAY||<br />
+	<a  target="_blank" href="genfunc.exe?LOADSCREEN^PRIVACYPOLICY^">Privacy Policy</a> | <a target="_blank" href="genfunc.exe?LOADSCREEN^TERMSANDCONDITIONS^">Terms and Conditions</a>
+        </p>
+<iframe height=800 width=800 id=iframeformatter name=iframeformatter src=blankt.htm style="display: none">
+
+</iframe>
+
+<div id="grammardiv">
+ <div id="grammardiv2"></div>
+</div>
+<div id="popslimentrydiv" style="position:absolute; display:none; z-index:1; background-color:white; ">
+<iframe name="gframeslim" id="gframeslim" src="blankt.htm" target="main" scrolling="no" style="border-radius: 10px; border:2px solid; box-shadow: 10px 10px 5px #c0c0c0;">
+</iframe>
+</div>
+<iframe name="tempsave" id="tempsave" src="blankt.htm" style="display:none">
+</iframe>
+
+<xREADD UPDATEQUERY DUMMY1="exec dbo.sp_checkworkflow '||SP CLIENTNUMBER||'">
+<xREEDIT UPDATEQUERY DUMMY1="exec dbo.sp_checkworkflow '||SP CLIENTNUMBER||'">
+
+<script language="JavaScript">
+
+  auditcount=0;
+  ||SP AUDITJS||
+
+  wtbl="||LOADFIELDS SELECT TBLNAME,TBLDESCRIPTION FROM CLIENTWORKFLOW WHERE CLIENTNUMBER='^^CLIENTNUMBER^^' ORDER BY ID||||LOADCURRENTALWAYS (0)||";
+  wtbld="||LOADNEXTALWAYS (1)||";
+  wtbl2="||LOADCURRENTALWAYS (0)||";
+  wtbld2="||LOADCURRENTALWAYS (1)||";
+  wtbl="";
+  wtbld="";
+  wtbl2="";
+  wtbld2="";
+
+  try{
+  /* removing for now - this is probably too broad because I think this event is firing for normal mouse click with the main body of famcare, link on a tags
+    // when the main body of the gvt window is clicked, then close the client access and admin menus
+    document.querySelector('#gvt_mainsect').addEventListener('click',()=>{
+      //closing any open sub menus, functions in buildClientSubMenu.js
+      closeClientAccessMenu()
+      closeAdminMenu()
+
+    }) // end onclick event listener
+   */
+  }catch(error){console.log('footer error : ', error)}
+  
+
+
+try {setqueryhelp()} catch(e) {}
+try {gvtclientcalendarpopulate()} catch(e) {}
+try {setfollowupscript()} catch(e) {}
+
+//
+try {
+   if ("||TIMEPICKERSTYLE||"=="CLOCK") {
+          $('.jtimepicker').clockpicker({
+           donetext: 'DONE',
+    	   twelvehour: true});
+   } else {
+      gg="||CALENDARCONFIGURE|CLEANJS||,";
+      calendaropt=gg;
+      pickint="30";
+      tt=instrjis(gg,"TIMEPICKERMINUTES");
+      if (tt!=0) {
+         gg2=midjis(gg,tt+17);
+         tt=instrjis(gg2,",");
+         pickint=leftjis(gg2,tt-1);
+      }
+      if (instrjis(gg,"24HOURFORMAT")!=0) {
+          $(".jtimepicker").timepicker({ 'scrollDefault': 'now', 'step': pickint, 'timeFormat': 'H:i' });
+      } else {
+          $(".jtimepicker").timepicker({ 'scrollDefault': 'now', 'step': pickint });
+      }
+   }
+} catch(e) {}
+
+//Start of code to validate jdate and jtime pickers
+$('.jdatepicker').on('change',function() {
+  if(datejis($(this).val()) == false) {
+    if($(this).val() !="") { //do not throw errors for blank values
+    	alert('Not a valid date'); 
+    }
+    $(this).val('');
+    $(this).focus();
+    if($(this).hasClass('required') == true) {
+      $(this).addClass('missing')
+    }
+  } else {
+    if($(this).hasClass('required') == true) {
+      $(this).removeClass('missing')
+    }
+    /* not a required field, but is processed with validateform f*/
+    if($(this).hasClass('missing-not-required') == true) {
+      $(this).removeClass('missing')
+    }    
+    
+  }
+});
+
+$('.jtimepicker').on('change',function() {
+var re = /^\d{1,2}\s?:\s?\d{2}([ap]m)?([AP]M)?$/;
+if(!$(this).val().match(re)) {
+alert('Not a valid time');
+$(this).val('');
+$(this).focus();
+}
+});
+//end date/time validation code
+
+var timerIdRepair;
+
+$(document).ready(function(){
+   if ("||SP FORCEADD||"=="") {
+      workflowfillin(wtbl,wtbld);
+   }
+// code to support the various portal classes.....
+   portalflag=false;
+   if (instrjis(ucasejis("||GROUPLIST||"),"PORTAL")!=0) {portalflag=true}
+   if (portalflag) {
+       $(".portalnodisplay").hide();
+       $(".portalreadonly").prop("disabled",true);
+   } else {
+       $(".portalonly").hide();
+   }
+   const elesr = [...document.querySelectorAll(".readonly")];
+   elesr.forEach( ele => {
+    ele.addEventListener("focus",readblur);
+   })
+
+   //hideDevTools();
+   setClientPicture();
+   safetyalerts();
+   timeridchat=setInterval("SetTimechat()",500);
+   timerIdRepair=setInterval("repairpdf()",100);
+});
+
+function repairpdf() { 
+    //console.log("In repairpdf");
+    clearInterval(timerIdRepair);   
+    if ("||SCREENPARM REPAIRPDF||"=="") {return}
+    var f = document.forms[0];
+    buildhtmlclean();
+    f.FUNCTION.value="REPAIRPDF";
+    f.CONFIRMSCREEN.value="SAVECONFIRMFIXPDF";
+    f.target="";
+    f.submit();   
+  }
+
+function SetTimechat() {
+   clearInterval(timeridchat);
+// now add to textareas....
+   fields = document.querySelectorAll("textarea");
+    t="";
+    cnt=0;
+    fields.forEach(function (fld) {
+       child = document.createElement("span");
+       try{
+         var hasBotElement = fld.nextElementSibling // check the element next to the target field (textarea)
+         var hasBot = false; // assume it does not have a bot
+         if(hasBotElement) { // if there is an sibling element
+           if(hasBotElement.classList.contains('grammar-bot')) { // check to see if it has a class of grammar-bot
+             hasBot=true;
+           }
+         }   
+       }catch(error){console.log('SetTimechat error : ', error); }
+       try {g=document.forms[0].elements[fld.name].value;            
+            child.classList.add('grammar-bot'); // adding class to track these bots better
+            // the spellcheck image will be hidden by default
+            child.innerHTML = "<img src=\"images\\spellcheck.svg\" title=\"Click to use AI to clean up this field\" style=\"cursor:pointer; display: none\" onclick=\"cleangrammar('"+fld.name+"')\" id=span"+fld.name+"prog class='svg svg-spellcheck'><span class='SCloading svg-spellcheck' style=\"display: none\" id=span"+fld.name+"loading><img src='images/loading.svg' class=svg></span>" ;
+           
+            if (!document.getElementById("cke_"+fld.name)) {
+                 if(hasBot == false){ // only add it once per element
+                   fld.after(child);
+                 }
+            }
+            // and then the spellcheck image will be shown once the textarea is clicked
+            fld.addEventListener('click',(e)=>{
+			  try{
+                if( e.target.nextElementSibling.querySelector('img').classList.contains("svg-spellcheck") == true ) {
+                  e.target.nextElementSibling.querySelector('img').style.display=""
+                }
+              }catch(error){console.log('SetTimechat event listener error ', error)}             
+            })
+       } catch(e) {}
+    });
+}
+
+var chatfld;
+var timeridchat;
+var chatfldLength=0;
+
+function cleangrammar(fldg) {
+  if("||FORMDEBUG||"=="YES") {
+    console.log('cleangrammar fldg', fldg)
+  }
+   chatfld=document.forms[0].elements[fldg];
+   g=chatfld.value;
+   g="Please clean up the grammar in the following:\n"+g;
+//   g=g.replaceAll("\n","  This is a new paragraph.  ");
+   g=g.replaceAll("\"","\\\"");
+   g=g.replaceAll("\n","\\"+"n");
+   g=g.replaceAll('”',"'") // end double quote, replaced with single quote
+   g=g.replaceAll('“',"'") // open double quote, replaced with single quote
+   g=g.replaceAll('"',"'") // double quote, replaced with single quote
+   g=g.replaceAll('\t',"") // tab, replaced with nothing 
+   g=g.replaceAll('\n',"") // new line, replaced with nothing
+   if (g.length > 650) {
+     alert(`Sorry, the character limit for ChatGPT is around 650. And this message is approximately ${g.length} characters.`)
+     return;
+   }
+   chatfldLength = g.length;
+   f=document.forms["chatgptform"];
+   f.CHATGPTQUESTION.value=g;
+   document.querySelector(`#span${fldg}prog`).style.display='none'
+   document.querySelector(`#span${fldg}loading`).style.display=''
+   f.submit();
+   timeridchat=setInterval("updateTimechat()",1000);
+
+}
+
+function updateTimechat() {
+  $("#span"+chatfld.name+"prog").html($("#span"+chatfld.name+"prog").html()+".");
+}
+
+function popchatfix(np,te,i,r) {
+   if("||FORMDEBUG||"=="YES") {
+     console.log('popchatfix np = ', np, ', te = ', te, ', i = ', i, ', r = ', r)
+   }   
+   clearInterval(timeridchat);      
+   document.querySelector(`#span${chatfld.name}prog`).style.display=''
+   document.querySelector(`#span${chatfld.name}loading`).style.display='none'
+   try{
+     if(r.error != '') {
+       return;
+     }      
+   }catch(error){console.log('popchatfix error : ', error)}      
+   //$("#span"+chatfld.name+"prog").html("G");
+   f=document.forms[0];
+   c=r.choices[0].message.content;
+   if (instrjis(c,"is already grammatically correct")!=0) {alert("Grammar already proper"); return}   // no need to correct if already set...
+   document.getElementById("grammardiv").title="Suggestion for field";
+   // START resize based on # of characters
+   if(chatfldLength < 300) {
+     t="<div align=\"center\"><textarea rows=5 cols=60 id=grammarfix></textarea></div>";
+   } else {
+     t="<div align=\"center\"><textarea rows=10 cols=80 id=grammarfix></textarea></div>";
+   } 
+   // END resize based on # of characters
+   document.getElementById("grammardiv2").innerHTML=t+"<br><div align=\"center\"><input type=button value=Save onclick=\"savegrammar()\"><input type=button value=Cancel onclick=\"cancelgrammar()\"></div>";
+   $("#grammarfix").val(c);
+   // START resize based on # of characters
+   if(chatfldLength < 300) {
+     $("#grammardiv").dialog({modal: true, width: 700, height: 280, resizable: true}); // added resizable 
+   } else {
+     // made the dialog bigger for the bigger textarea
+     $("#grammardiv").dialog({modal: true, minWidth: 950, minHeight: 400, resizable: true});
+   }
+   // END resize based on # of characters
+//   $("#grammardiv").dialog({modal: true});
+//   chatfld.value=c;
+}
+
+function savegrammar() {
+   chatfld.value=$("#grammarfix").val();
+   cancelgrammar();
+}
+
+function cancelgrammar() {
+   try{
+     $("#grammardiv").dialog("close");
+   }catch(error){               
+     $("#grammardiv").closest('.ui-widget-content').dialog("close");
+     console.log('cancelgrammar error : ', error)
+   } 
+}
+
+function readblur(evt) {
+  const eleTarget = evt.target
+  eleTarget.blur();
+}
+
+function addhrrecordslim(fldname) {
+    openhyperlinkslim('genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(HRFormDynamicEntry)|CLIENTNUMBER(||CLIENTNUMBER||)|SESSIONID(S||SESSIONID||)|TARGETDROPDOWN('+fldname+')|SETVALUE(TARGETDROPDOWN)|TARGETDDFIELD('+fldname+')|SETVALUE(TARGETDDFIELD)','spanslimnew'+fldname,'');
+    $("#AjaxChoice").hide();
+}
+
+function togglecollapse(sectname) {
+    g=$(".sec"+sectname).is(":hidden")
+    icon="&#10010";
+    if (!g) {
+       $(".sec"+sectname).hide();
+    } else {
+       $(".sec"+sectname).show();
+       icon="&#9866";
+    }
+    $("#icon"+sectname).html(icon);
+}
+
+function safetyalerts() {
+   return;
+// following declarations to localize the variables in case they are used in the main form.
+    var totalelements;
+    var numelementsper;
+    var results=new Array();
+    
+///xULLDATA SELECT ||xOADFIELDS SELECT DBO.GVTSAFETYALERTQUERY('^^SP CLIENTNUMBER^^')||||LOADCURRENTALWAYS (0)|| ORDER BY 5 DESC
+// This is a stnadard pulldata, totalelements is the number of safety alerts for this client, results is a two dimensional array
+// One entry in the results array for each safety alert
+// Array entries:  [xx][1] - Tablename
+//                 [xx][2] - Formname 
+//                 [xx][3] - Field Name that  triggered the alert
+//                 [xx][4] - DOCSERNO of the form that triggered the alert
+//                 [xx][5] - Level of the alert (Low, Medium, Severe
+//                 [xx][6] - The message associated with the safety alert
+// There is test data for Test, Amanda - (000000868) that will trigger two types of alerts
+// To update test data, select (Client) -> Pathways Testing -> Test for Safety Alert, the bottom two fields will trigger if Suicide is chcked or the next to last field is set to High
+
+  var html=`<h1 id="clientInfoHeader"><span>Client</span> 
+      <span class="clientInfoTitle">||CLIENTNAME|| (||CLIENTNUMBER||) </span>
+      <span class="clientInfoThumbnail"><img src="images/user-circle-line.svg" alt="Client Image Thumb Nail"> </span>
+      <span class="clientinfoalert"><img src="images/exclamation-triangle.svg" alt="Safety Alert Indicator"></span>
+      <span class="clientInfoMiniFaceSheet" style="display: none">&nbsp;</span>
+      <span class="clientInfoAlertInfo" style="display: none">&nbsp;</span>
+  	</h1>`
+  var safetyAlertHTML=""
+  var alertLevels = "";
+  
+  for (xx=1; xx<=totalelements; xx++) {
+    if("||FORMDEBUG||"=="YES") {
+      console.log("Alert: Table/form/field/docserno/level/message: "+results[xx][1]+"/"+results[xx][2]+"/"+results[xx][3]+"/"+results[xx][4]+"/"+results[xx][5]+"/"+results[xx][6]); 
+    }
+    if (results[xx][5]=='Severe'){
+    	 safetyAlertHTML+= '<span class="safetyAlertDetectedHigh"><img src="images/exclamation-triangle.svg" alt="Safety Alert Indicator">&nbsp;'+results[xx][6]+'</span><br>';
+    } else  if (results[xx][5]=='Moderate'){
+    	safetyAlertHTML+= '<span class="safetyAlertDetectedMed"><img src="images/exclamation-triangle.svg" alt="Safety Alert Indicator">&nbsp;'+results[xx][6]+'</span><br>';
+    } else  if (results[xx][5]=='Low'){
+    	safetyAlertHTML+= '<span class="safetyAlertDetectedLow"><img src="images/exclamation-triangle.svg" alt="Safety Alert Indicator">&nbsp;'+results[xx][6]+'</span><br>';
+    } else {
+    	safetyAlertHTML+= '<span class="safetyAlertDetectedNONE"><img src="images/exclamation-triangle.svg" alt="Safety Alert Indicator">'+"No Current Safety Alert Selected"+'</span><br>';
+    }
+    
+    alertLevels+=results[xx][5]+","
+
+  }
+  if("||FORMDEBUG||"=="YES") {
+    console.log('alertLevels = ', alertLevels)
+  }
+  try{ 
+    document.querySelector('.clientInfoAlertInfo').innerHTML=safetyAlertHTML
+  }catch(alertinfofooter) {console.log('safetyalerts erorr : ',alertinfofooter)}
+  try{ 
+    
+    // reset any alerts that may have been applied
+    document.querySelectorAll('.clientInfoAlert img').forEach(ele => {
+      ele.classList.remove('safetyAlertDetectedHigh')
+      ele.classList.remove('safetyAlertDetectedMed')
+      ele.classList.remove('safetyAlertDetectedLow')
+      ele.classList.remove('safetyAlertDetectedNONE')
+    })
+    alertLevels=alertLevels.toLowerCase()
+    // set the alert level
+    if(alertLevels.indexOf('severe') >= 0) {
+      document.querySelectorAll('.clientInfoAlert img').forEach(ele => ele.classList.add('safetyAlertDetectedHigh'));
+      document.querySelectorAll('.clientInfoAlertInfo').forEach(ele => ele.classList.add('safetyAlertDetectedHigh'));
+    } else if (alertLevels.indexOf('moderate') >= 0) {
+      document.querySelectorAll('.clientInfoAlert img').forEach(ele => ele.classList.add('safetyAlertDetectedMed'));
+      document.querySelectorAll('.clientInfoAlertInfo').forEach(ele => ele.classList.add('safetyAlertDetectedMed'));
+    } else if (alertLevels.indexOf('low') >= 0) {
+      document.querySelectorAll('.clientInfoAlert img').forEach(ele => ele.classList.add('safetyAlertDetectedLow'))
+      document.querySelectorAll('.clientInfoAlertInfo').forEach(ele => ele.classList.add('safetyAlertDetectedLow'));
+    }  else {
+    	document.querySelectorAll('.clientInfoAlert img').forEach(ele => ele.classList.add('safetyAlertDetectedNONE'));
+    	document.querySelectorAll('.clientInfoAlertInfo').forEach(ele => ele.innerHTML="No Current Safety Alert Selected");
+    	document.querySelectorAll('.clientInfoAlertInfo').forEach(ele => ele.classList.add('safetyAlertDetectedNONE'));
+        
+    }
+  }catch(alertinfofooter) {console.log('safetyalerts erorr : ',alertinfofooter)}
+}
+
+function isNumber(value) {
+  return typeof value === 'string' && !isNaN(value) && !isNaN(parseFloat(value));
+}
+
+function displaySafetyAlertText(mouseAction){
+  try{
+    if(mouseAction=="show"){ 
+      document.querySelector('.clientInfoAlertInfo').style.display=""
+    } else {
+      document.querySelector('.clientInfoAlertInfo').style.display="none"
+    }
+  }catch(alertinfofooter){console.log('displaySafetyAlertText erorr : ',alertinfofooter)}
+}
+
+  function displayMiniFaceSheet(mouseAction){
+    //this html belongs inside the mini face sheet attached to the client thumbnail
+    var miniFaceSheetHTML=""
+    var pictureSrc = "||IMAGECLIENT^^CLIENTNUMBER^^MAXWIDTH300,MAXHEIGHT350||";
+    if(pictureSrc == 'images/john_doe.gif') {
+      var clientAge = 'unknown'
+      try{
+        if(isNumber(`||CLIENTAGE||`) == true) {
+          clientAge = `||CLIENTAGE||`
+        }
+      }catch(error){console.log('displayMiniFaceSheet error : ', error)}
+      miniFaceSheetHTML="<div><span class='quickGlanceHeader'>Address: </span><span class='quickGlanceSV'>||CLIENTADDRESS|| </span></div><div><span class='quickGlanceHeader'> DOB: </span><span class='quickGlanceSV'>||CLIENTBirthdate|| </span></div><div><span class='quickGlanceHeader'> Age: </span><span class='quickGlanceSV'>"+clientAge+"</span></div><div><span class='quickGlanceHeader'> Phone #: </span><span class='quickGlanceSV'>||CLIENTCELLPHONE||</span></div>"   
+    } else {
+      miniFaceSheetHTML = `<div class='miniFaceSheetHTML'>
+        <div class='miniFaceSheetHTML-image'><img src=${pictureSrc}></div>
+        <div class='miniFaceSheetHTML-details'>
+         <div><span class='quickGlanceHeader'>Address: </span><span class='quickGlanceSV'>||CLIENTADDRESS|| </span></div>
+         <div><span class='quickGlanceHeader'> DOB: </span><span class='quickGlanceSV'>||CLIENTBirthdate|| </span></div>
+         <div><span class='quickGlanceHeader'> Age: </span><span class='quickGlanceSV'>||CLIENTAGE||</span></div>
+         <div><span class='quickGlanceHeader'> Phone #: </span><span class='quickGlanceSV'>||CLIENTCELLPHONE||</span></div>
+       </div>
+      </div>`
+    }    
+
+    try{ document.querySelector('.clientInfoMiniFaceSheet').innerHTML=miniFaceSheetHTML} catch(alertinfofooter) {}
+    try{
+      if(mouseAction=="show"){
+        document.querySelector('.clientInfoMiniFaceSheet').style.display=""
+      } else {
+        document.querySelector('.clientInfoMiniFaceSheet').style.display="none"
+      }
+    }catch(alertinfofooter){console.log('displayMiniFaceSheet erorr : ',alertinfofooter)}
+  }
+
+function hideDevTools() {
+  try{
+    if(document.forms[0].FUNCTION) {
+      if(document.forms[0].FUNCTION.value.toUpperCase() == 'SAVE') {
+        document.querySelector('.developmentoptions-parent').style.display="none"
+      } else {
+        document.querySelector('.developmentoptions-parent').style.display=""
+      }
+    }  
+  }catch(error){console.log('hideDevTools error : ', error)}
+}
+
+function updateDevToolOptions() {
+    //console.log('updateDevToolOptions running')
+    try{
+      document.querySelector('.developmentoptions .message').style.display=''
+      document.querySelector('.developmentoptions .btn-apply').style.display='none'
+    }catch(error){console.log('updateDevToolOptions error : ', error)}
+    var formconfigure = document.querySelector('.developmentoptions input[name=_FORMCONFIGURE]').checked == true ? 'YES' : ''; 
+    var formdebug = document.querySelector('.developmentoptions input[name=_FORMDEBUG]').checked == true ? 'YES' : '';
+    var developmenttools = document.querySelector('.developmentoptions input[name=_DEVELOPMENTTOOLS]').checked == true ? 'YES' : '';
+    var auditstatus = document.querySelector('.developmentoptions input[name=_AUDITSTATUS]').checked == true ? 'Full Auditing in Effect' : '';
+    var menudisplay = document.querySelector('.developmentoptions input[name=_MENUDISPLAY]').checked == true ? 'YES' : '';
+    var f2 = document.forms["setDevOptions"]
+    f2.FORMCONFIGURE.value=formconfigure;
+    f2.FORMDEBUG.value=formdebug;
+    f2.DEVELOPMENTTOOLS.value=developmenttools;
+    f2.AUDITSTATUS.value=auditstatus;
+    f2.MENUDISPLAY.value=menudisplay;
+    f2.submit();
+  }
+
+function workflowfillin(otbl,otbld) {
+   if (otbl!="" && parent.window.length>4 && "||SP CLIENTNUMBER||"!="") {
+      t="<span class=missing>"+otbld+" needs to be entered.  <span onclick=\"window.location='genfunc.exe?FULLFUNCTION^FORMSLIST|FORMNAME("+otbl+")|TITLE("+escape(otbld)+")|SESSIONID(||SESSIONID||)|TIMER(||TIME||)|FORCEADD(YES)^';pleasewait();\" style=\"cursor:pointer\" ><i>Click to complete now</i></span>";
+      $("#gvttimedisplay").html(t);
+   }
+}
+
+haslatitude=false;
+var GVTGEOACCURACY = -1;
+var geowatchID;
+
+if ("||LOADFIELDS select top 1 id from datadict where ([table]='^^SP TABLENAME^^' OR [table]='^^SP ORGTABLENAME^^') and ('^^SP FUNCTION^^'='EDITDATA' or LEFT('^^SP FUNCTION^^',9)='BLANKFORM') and dtype='T' and validrules like '%geotracking%'||||LOADCURRENTALWAYS (0)||"!="") {
+   try {
+		ga=setTimeout(function(){ 
+			alert("This form requires geo-location.\nIf prompted, please allow your browser to use your current location.\nOtherwise, you will not be able to save this form.");
+		}, 10000);
+		jf=$("form").first();
+		$('<input/>').attr('type', 'hidden')
+			.attr('name', "GVTLATITUDE")
+			.attr('value', "")
+			.appendTo(jf);
+		$('<input/>').attr('type', 'hidden')
+			.attr('name', "GVTLONGITUDE")
+			.attr('value', "")
+			.appendTo(jf);
+		$('<input/>').attr('type', 'hidden')
+			.attr('name', "GVTIPADDRESS")
+			.attr('value', "")
+			.appendTo(jf);
+		$('<input/>').attr('type', 'hidden')
+			.attr('name', "GVTGEOACCURACY")
+			.attr('value', "")
+			.appendTo(jf);
+		$('<div/>').attr('id', 'GVTLOCATORICON')
+			.html("Location: OFF <a href=\"javascript:void gvtgeorepull();\"><img src=\"images/refresh-line.svg\" alt=\"Refresh Location\" title=\"Refresh Location\"></a>")
+			.css({"text-align": "center"})
+			.appendTo(jf);
+		geowatchID = navigator.geolocation.watchPosition(gvtgeosuccess, gvtgeoerror);
+   } catch (e) {
+      document.forms[0].GVTIPADDRESS.value="||SP IPADDRESS||";
+   }
+}
+
+function gvtgeosuccess(pos) {
+	var crd = pos.coords;
+	if (isNaN(crd.latitude.toString()) || isNaN(crd.longitude.toString())) {
+		alert("Unable to detect location! This form requires geo-location to save.\n\nReason: Position Unavailable\nAn error occurred while retrieving your location.\n\nAt the bottom of this form, click the arrows by \"Location: OFF\" to try again.");
+		try { clearTimeout(ga); } catch(e) {}
+		document.getElementById("GVTLOCATORICON").innerHTML = "Location: OFF <a href=\"javascript:void gvtgeorepull();\"><img src=\"images/refresh-line.svg\" alt=\"Refresh Location\" title=\"Refresh Location\"></a>";
+		document.forms[0].GVTLATITUDE.value = "";
+		document.forms[0].GVTLONGITUDE.value = "";
+		document.forms[0].GVTGEOACCURACY.value = "";
+		GVTGEOACCURACY = -1;
+	} else {
+		if (GVTGEOACCURACY == -1 || GVTGEOACCURACY > Number(crd.accuracy)) {
+			document.forms[0].GVTLATITUDE.value=crd.latitude.toString();
+			document.forms[0].GVTLONGITUDE.value=crd.longitude.toString();
+			GVTGEOACCURACY = Number(crd.accuracy);
+			document.forms[0].GVTGEOACCURACY.value=crd.accuracy.toString();
+		}
+		try { clearTimeout(ga); } catch(e) {}
+		document.getElementById("GVTLOCATORICON").innerHTML = "Location: ON";
+		document.getElementById("GVTLOCATORICON").title = "Accurate to " + GVTGEOACCURACY + " meters";
+		if (Number(crd.accuracy) < 200) {
+			navigator.geolocation.clearWatch(geowatchID);
+		}
+	}
+}
+
+function gvtgeoerror(err) {
+    var ErrorCodes = [];
+    ErrorCodes.push(""); // Error 0
+    ErrorCodes.push("Reason: Permission Denied\nFAMCare does not have permission to retrieve your location. Please check your browser's setting for location sharing."); // Error 1
+    ErrorCodes.push("Reason: Position Unavailable\nAn error occurred while retrieving your location. IP address is recorded and save will be allowed."); // Error 2
+    ErrorCodes.push("Reason: Timeout\nMaximum time reached to retrieve location. Location was unable to be detected."); // Error 3
+// cannot process location and it's legit, just track ip address
+	alert("Unable to detect location! This form requires geo-location to save.\n\n" + ErrorCodes[err.code] + "\n\nAt the bottom of this form, click the arrows by \"Location: OFF\" to try again.");
+	try { clearTimeout(ga); } catch(e) {}
+	document.getElementById("GVTLOCATORICON").innerHTML = "Location: OFF <a href=\"javascript:void gvtgeorepull();\"><img src=\"images/refresh-line.svg\" alt=\"Refresh Location\" title=\"Refresh Location\"></a>";
+	if (err.code == 2) {
+		document.forms[0].GVTIPADDRESS.value = "||SP IPADDRESS||";
+	}
+}
+
+function gvtgeorepull() {
+	geowatchID = navigator.geolocation.watchPosition(gvtgeosuccess, gvtgeoerror);
+}
+
+  function showlocation(lat,long) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GEOMAP)|LATITUDE("+lat+")|LONGITUDE("+long+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+  function showlocationwithcircle(lat,long,radius) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GEOMAPWITHCIRCLE)|LATITUDE("+lat+")|LONGITUDE("+long+")|RADIUS("+radius+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+
+  function showlocationwithinfo(lat,long, info) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GEOMAP)|LATITUDE("+lat+")|LONGITUDE("+long+")|INFO("+escape(info)+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+
+
+
+  function showlocationwithoverlays(lat,long, info, overlays, radius) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GeoMapWithOverlays)|LATITUDE("+lat+")|LONGITUDE("+long+")|INFO("+escape(info)+")|OVERLAYS("+escape(overlays)+")|RADIUS("+escape(radius)+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+
+  function showroute(origlat,origlong,destlat,destlong) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GEOMAPROUTE)|ORIGLAT("+origlat+")|ORIGLONG("+origlong+")|DESTLAT("+destlat+")|DESTLONG("+destlong+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+
+  function mapRelationship(clientnumber) {
+        urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GeoMapRelationship)|CLIENTNUMBER("+clientnumber+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+        openhyperlink(urlfunc);
+  }
+
+
+  function showmapAdjust() {
+    f=document.forms[0];
+    var lat="";
+    var long="";
+    var street="";
+    try{
+      if(f.Street) street=escape(f.Street.value);
+      if(f.Longitude) long=escape(f.Longitude.value);
+      if(f.Latitude) lat=escape(f.Latitude.value);
+      if(f.STREET) street=escape(f.STREET.value);
+      if(f.LONGITUDE) long=escape(f.LONGITUDE.value);
+      if(f.LATITUDE) lat=escape(f.LATITUDE.value);
+    }catch(error){console.log('showmapAdjust error: ', error)}
+
+    if (lat=="" || long=="") {
+      alert("Cannot display map until latitude and longitude are retrieved.  Please enter a valid address and click 'Retrieve'");
+      return;
+    }
+
+    urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GEOMAPADJUST)|LATITUDE("+lat+")|LONGITUDE("+long+")|INFO("+street+")|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+    openhyperlink(urlfunc);
+  }
+
+  function getlatlong() {
+    f=document.forms[0];
+    var street="";
+    var city="";
+    var state="";
+    var zip="";
+
+    try{
+      if(f.Street) street=escape(f.Street.value);
+      if(f.City) city=escape(f.City.value);
+      if(f.State) state=escape(f.State.value);
+      if(f.Zip) zip=escape(f.Zip.value);
+      if(f.STREET) street=escape(f.STREET.value);
+      if(f.CITY) city=escape(f.CITY.value);
+      if(f.STATE) state=escape(f.STATE.value);
+      if(f.ZIP) zip=escape(f.ZIP.value);
+    }catch(error){console.log('getlatlong error : ', error)}
+
+    urlfunc="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(GETGEOCOORD)|STREET("+street+")|CITY("+city+")|STATE("+state+")|ZIP("+zip+")|SESSIONID(S||SESSIONID||)|NOFORMATFILE(YES)|TIMER("+Date().toString()+")^";
+    parent.fvalidate.location=urlfunc;
+  }
+
+  function getlatlongcallback(lat,lng) {
+    var f=document.forms[0];
+    // check if field exists before trying to update value
+    try{
+      if(f.Latitude) f.Latitude.value=lat;
+      if(f.Longitude) f.Longitude.value=lng;
+      if(f.LATITUDE) f.LATITUDE.value=lat;
+      if(f.LONGITUDE) f.LONGITUDE.value=lng;
+    }catch(error){console.log('getlatlongcallback error : ', error)}
+  }
+
+ function checkhidesec2(o,o2fld,vx,secstr) {
+    if (!checkhidesec(o2fld,secstr)) {return}  // don't display if doesn't pass the security test
+    checkhide(o,o2fld,vx);  
+ }
+    
+ function checkhidesec(secfld,secstring) {
+   grp=midjis(secstring,4);
+   tt=instrjis(grp,"!@!");
+   provx=midjis(grp,tt+3);
+   grp=leftjis(grp,tt-1);
+   tt=instrjis(provx,"!@!");
+   modxt=ucasejis(midjis(provx,tt+3));
+   provx=leftjis(provx,tt-1);
+   if (instrjis(provx,"`||PROVIDERCODE||`")==0 && provx!="") {return false}  // don't display
+   grpx="||GROUPLIST||"+"|z";
+   if (leftjis(grpx,1)=="|") {grpx=midjis(grpx,2)}
+   oktoshow=false;
+   while (grpx!="z") {
+      tt=instrjis(grpx,"|");
+      grpxc=leftjis(grpx,tt-1);
+      grpx=midjis(grpx,tt+1);
+      if (grpxc!="") {
+          if (instrjis(ucasejis(grp),"`"+ucasejis(grpxc)+"`")!=0) {oktoshow=true}
+      }
+   }
+   if (!oktoshow && grp!="") {return false}    //didn't pass group test..
+   if (modxt=="") {oktoshow=true}  // no module restrictions
+   modx=ucasejis("||MODULELIST||")+"|z";
+   while (modx!="z") {
+      tt=instrjis(modx,"|");
+      modxc=leftjis(modx,tt-1);
+      modx=midjis(modx,tt+1);
+      if (modxc!="") {
+          if (instrjis(ucasejis(modxt),"`"+ucasejis(modxc)+"`")!=0) {oktoshow=true}
+      }
+   }
+   if (oktoshow) {
+      $(".fld"+secfld).show();
+      $(".q"+secfld).show();
+      $("#"+secfld).show(); // to cover sections
+      return true;
+   }
+   return false;
+}  
+
+function populatecreatecsv() {
+
+   $(".createcsv").each(function() {
+      gvtcid=$(this).get(0).id;
+      gvtcsv="<img src=\"images/filetype-csv.svg\" width=\"20px\" height=\"20px\" style=\"cursor:pointer\" title=\"Click to create a csv of this table as displayed\" onclick=\"gvtcreatecsv('"+gvtcid+"')\">";
+      $("#"+gvtcid).html(gvtcsv);
+   });
+
+}
+savegvtcid="";
+
+function gvtcreatecsv(gvtcid) {
+      gvtcsv="<img src=\"images/pleasewait.gif\" width=\"16px\" height=\"16px\">";
+      $("#"+gvtcid).html(gvtcsv);
+      f=document.forms["gvtcreatecsvform"];
+      gvtdt=new Date();
+      f.OVERRIDEFILENAME.value=midjis(gvtcid,4)+"||DATE||"+"_"+cstrjis(gvtdt.getHours())+"_"+cstrjis(gvtdt.getMinutes())+"_"+cstrjis(gvtdt.getSeconds());
+      hval=document.getElementById(midjis(gvtcid,4)).innerHTML;
+      hval=hval.replace(/<script/g,"<");
+      hval=hval.replace(/<\/script/g,"<");
+      f.HTMLTABLE.value=hval;
+      f.submit();
+      savegvtcid=gvtcid;
+}
+
+function callbackcreatecsv(href) {
+      gvtcsv="<img src=\"images/filetype-csv.svg\" width=\"20px\" height=\"20px\" style=\"cursor:pointer\" title=\"Click to create a csv of this table as displayed\" onclick=\"gvtcreatecsv('"+savegvtcid+"')\">";
+      gvtcsv=gvtcsv+"&nbsp;<a href=\""+href+"\" target=\"_blank\"><img src=\"images/file-earmark-download.svg\" width=\"16px\" height=\"16px\" style=\"cursor:pointer\" title=\"Right click to download the csv\"></a>";
+      $("#"+savegvtcid).html(gvtcsv);
+}
+
+gvtpchange=false;
+
+$(document).ready(function()  {
+    populatecreatecsv();
+  if ("||NOAUTOCOMPLETE||"=="YES") {
+    $("[name='SIGNATURE']:first").change(function() {
+      gvtchange();
+    });
+    $("[name='SIGNATURE']:first").blur(function() {
+      gvttesttrigger();
+    });
+    $("[name='SIGNATURE']:first").keypress(function() {
+      gvttrigger();
+    });
+    $("[name='SIGNATURE']:first").after('<span id=gvtsigerror>&nbsp;</span>');
+//    alert(document.forms[0].SIGNATURE.value);
+    try {document.forms[0].SIGNATURE.value="";} catch(e) {}
+    
+    try{
+      // look for existing audittrail links and reformat them
+      document.querySelectorAll('[href*=audittrail]').forEach(ele => {
+        ele.classList.add('audit-flag') // add class for CSS
+        ele.setAttribute('title','Click for Audit Trail')  // add title attribute 
+        ele.innerHTML='<img src="images/flag-fill.svg" alt="audit flag">' // replace contents with image
+      })
+
+    }catch(error){console.log('footer error : ', error)}
+ }
+});
+function gvtchange() {
+    if (gvtpchange) {return}
+    $("[name='SIGNATURE']:first").focus();
+    if (document.forms[0].SIGNATURE.value=="") {gvtpchange=false}
+}
+
+function gvttrigger() {
+    gvtpchange=true;
+}
+
+function gvttesttrigger() {
+    document.getElementById("gvtsigerror").innerHTML="";
+    if (gvtpchange || document.forms[0].SIGNATURE.value=="") {return}
+    document.getElementById("gvtsigerror").innerHTML=" <font color=red><b>No autocomplete for signatures, clear out and type in</b></font>";
+    $("[name='SIGNATURE']:first").val("");
+    $("[name='SIGNATURE']:first").focus();
+}
+
+stickysession="||SESSIONID||";  
+
+
+if (gvtDateConvert==103) {
+   $( ".jdatepicker" ).datepicker({
+      dateFormat: 'dd-mm-yy'
+   });}
+
+  var gvtsavetimer;
+
+  gvttbl="";
+  gvtfunc="";
+  gvtsavetimer
+  gvtsavechange=false;  // no need to save if nothing triggered
+  try {
+     gvttbl=document.forms[0].TABLENAME.value;
+     gvtfunc=document.forms[0].FUNCTION.value;
+  } catch(e) {}
+  if (gvttbl!="" && gvttbl!="TEMPLATETABLENAME" && ucasejis(gvtfunc)=="SAVE" && numericjis("||AUTOSAVEINTERVAL||") && instrjis(ucasejis("||NOAUTOSAVELIST||"),"|"+ucasejis(gvttbl)+"|")==0) {
+// setting up autosave...
+//set up change events for all fields on the form.....
+     interval=cdbljis("||AUTOSAVEINTERVAL||")*1000;
+     gvtsavetimer=setInterval("gvtautosave()",interval);
+     $( "textarea, input, select" ).change(function() {
+         gvtsavechange=true;
+     });
+
+  }
+
+  function gvtautosave() {
+       if (!gvtsavechange) {return}  // no need to save if fields haven't changed...
+       f=document.forms[0];
+       oldfunc=f.FUNCTION.value;
+       oldtarget=f.target;
+       f.FUNCTION.value="SAVETEMP";
+       f.target="tempsave";
+       f.submit();
+       f.FUNCTION.value=oldfunc;
+       f.target.value=oldtarget;
+  }
+
+  function tempsavedone() {
+       gvtsavechange=false;
+ //      alert("Temp save done");
+  }
+/* START gvthelp code from CTMS */
+  var oktoprint=false;
+  //var oktoprint=true;
+
+  var df=new Array();
+  var dfc=0;
+  var dnf=new Array();
+  var dnfc=0;
+
+  function gvthelp() {
+    if("||FORMDEBUG||"=="YES") {
+      console.log('gvthelp running ... oktoprint = ', oktoprint)
+    }
+    if (oktoprint) {
+      window.print();
+      return;
+    }
+    alert("Your security level for this form is ||SECURITYLEVEL||");
+    //   if (!gvtdmgroup) {return}
+    gg=confirm("Click OK to show data fields and options");
+    if (!gg) {return}
+    const fields = document.querySelectorAll("input,select,textarea");
+    t="";
+    cnt=0;
+    fields.forEach(function (fld) {
+      if (!hiddenfield(fld.name) && fld.type!="hidden" && fld.type!="button" && fld.name!="EXPLAINOVERRIDE" && fld.name!="EXPLAINCHANGE" && fld.name!="EXPLAINOVERRIDEOTHER" && fld.name!="EXPLAINCHANGEOTHER") {
+        gvthelptext(fld);
+      }
+    });
+    oktoprint=true;
+    f=document.forms["cdash"];
+    t="";
+    for (xx=1; xx<=dfc; xx++) {
+      if (df[xx][3]!="") {
+        sql="INSERT INTO CDASHVALUES (CDASHNAME,CDASHVALUE,CDASHDESCRIPTION) SELECT '"+df[xx][1]+"','"+df[xx][2].replaceAll("'","''")+"','"+df[xx][3].replaceAll("'","''")+"' WHERE (SELECT TOP 1 ID FROM CDASHVALUES WHERE CDASHNAME='"+df[xx][1]+"' AND CDASHVALUE='"+df[xx][2].replaceAll("'","''")+"') IS NULL";
+        t=t+"SQLUPDATE "+sql+"``";
+        sql="UPDATE CDASHVALUES SET CDASHDESCRIPTION='"+df[xx][3].replaceAll("'","''")+"' WHERE CDASHNAME='"+df[xx][1]+"' AND CDASHVALUE='"+df[xx][2].replaceAll("'","''")+"'";
+        t=t+"SQLUPDATE "+sql+"``";
+      }
+    }
+    t=t+"SQLUPDATE DELETE FROM DOWNLOADORDER WHERE TABLENAME='"+document.forms[0].TABLENAME.value+"'``";
+    oldfld="";
+    for (xx=1; xx<=dnfc; xx++) {
+      if (oldfld!=dnf[xx]) {
+        oldfld=dnf[xx];
+        t=t+"SQLUPDATE INSERT INTO DOWNLOADORDER (TABLENAME,FIELDNAME) VALUES('"+document.forms[0].TABLENAME.value+"','"+dnf[xx]+"')``";
+      }
+    }
+    f.MASSFUNCTION.value=t;
+    f.submit();
+
+    /* START 20230725 */
+    let OKtoPrint=confirm("Click OK to Print audit version now.");
+    //addPageBreaks();  /// skipping pagebreak for now because the classes like cp_form-wrapper are from ctms 
+
+    if (OKtoPrint) {
+      try{	
+        window.print()
+      }catch(e){console.log('gvthelp error : ', e)}
+    }
+    /* END 20230725 */    
+  }
+
+  function addPageBreaks(){
+    //console.log('addPageBreaks running ... removing existing')
+    // remove existing page breaks, if they exist
+    document.querySelector('.cp_form-wrapper > section' ).querySelectorAll('.manual-page-break').forEach(ele => ele.classList.remove('manual-page-break'))
+    // the calculations are skewed if the container is too narrow
+    document.querySelector('.cp_form-wrapper').classList.add('set-min-width')
+    //console.log('addPageBreaks running ... adding ')
+    // add new page breaks, if necessary 
+    let printedPageHeight = 800 // 400 seems like a good number
+    let currentCalc = 0
+    // from cp_form-wrapper class, get direct child of section tag type..  this is parent element to the following children
+    // from parent (:scope), get the direction children... most of these are cp_form-fields-row DIVs
+    document.querySelector('.cp_form-wrapper > section' ).querySelectorAll(':scope > *').forEach(ele => {
+      //console.log(ele, ele.offsetHeight, currentCalc)
+      // keep running total of current page height, and adding next element to tally
+      if(  (ele.style.display.toLowerCase() == 'none' || ele.classList.contains('d-none') || ele.classList.contains('NotDisplayed')) == false  ) {
+        currentCalc += ele.offsetHeight
+      }
+      // if tally is bigger than the height of a page, add a page break       
+      if( currentCalc >= printedPageHeight ) {   
+        if(ele.previousElementSibling.tagName == 'SECTION') {
+          ele.previousElementSibling.classList.add('manual-page-break')
+        } else {
+          ele.classList.add('manual-page-break')
+        }
+        currentCalc = 0
+      }
+    })
+    document.querySelector('.cp_form-wrapper').classList.remove('set-min-width')
+  }
+
+
+  function saveconfirmcdash() {
+    alert("CDASH value table has been updated to reflect text values on data downloads");
+  }
+
+  function gvthelptext(o) {
+    if (leftjis(o.id,11)=="modecontent") {return}
+    if (o.style.display=="none") {return}
+    child = document.createElement("span");
+    v=o.value;
+    if (leftjis(o.type,6)=="select" || o.type=="text" || o.type=="textarea") {v=""}  // clear out for text, textearea, or select fields
+    dfc=dfc+1;
+    df[dfc]=new Array(3);
+    df[dfc][1]=o.name;
+    dnfc=dnfc+1;
+    dnf[dnfc]=o.name;
+    if (leftjis(df[dfc][1],3)=="OD_" || leftjis(df[dfc][1],3)=="OS_") {
+      df[dfc][1]=midjis(df[dfc][1],4);
+    }
+    df[dfc][2]=o.value;
+    df[dfc][3]="";
+    if (v!="") {v="["+v+"]"}
+    if (leftjis(o.type,6)=="select") {
+      for (xx=1; xx<o.length; xx++) {
+        if (v!="") {v=v+", "}
+        v=v+o[xx].value;
+      }
+      v="["+v+"]";
+    }
+    if (leftjis(o.type,5)=="check" || leftjis(o.type,5)=="radio") {
+      gg=o.parentNode.innerHTML;
+      tt=instrjis(gg,">")+1;
+      gg=trimjis(midjis(gg,tt));
+      if (rightjis(gg,1)==")") {
+        for (xx=lenjis(gg);xx>=1; xx--) {
+          if (midjis(gg,xx,1)=="(") {
+            gg=trimjis(leftjis(gg,xx-1));
+            break;
+          }
+        }
+      }
+      //          v=v+" {"+gg+"}";
+      df[dfc][3]=gg;
+    }
+    if (rightjis(o.name,4)=="Year") {
+      v=v+"<br>"+leftjis(o.name,lenjis(o.name)-4)+" (Background hidden field)"
+      dfc=dfc+1;
+      df[dfc]=new Array(3);
+      df[dfc][1]=leftjis(o.name,lenjis(o.name)-4);
+      df[dfc][2]="";
+      df[dfc][3]="";
+      dnfc=dnfc+1;
+      dnf[dnfc]=leftjis(o.name,lenjis(o.name)-4);
+    }
+    if (rightjis(o.name,3)=="_MI") {
+      v=v+"<br>"+leftjis(o.name,lenjis(o.name)-3)+" (Background hidden field)"
+      dfc=dfc+1;
+      df[dfc]=new Array(3);
+      df[dfc][1]=leftjis(o.name,lenjis(o.name)-3);
+      df[dfc][2]="";
+      df[dfc][3]="";
+      dnfc=dnfc+1;
+      dnf[dnfc]=leftjis(o.name,lenjis(o.name)-3);
+    }
+    child.innerHTML = o.name+v;
+    child.style="color: red; font-size: 12px;";
+    o.after(child);
+  }
+
+  function checkvdate() {
+    try {
+      vdate1="||LOADFIELDS SELECT CAST(SUBSTRING('^^SP CURRENTSERIAL^^',8,2)+'/'+SUBSTRING('^^SP CURRENTSERIAL^^',10,2)+'/'+SUBSTRING('^^SP CURRENTSERIAL^^',4,4) AS DATETIME)-49||||LOADCURRENTALWAYS (0)||";
+      vdate2=document.forms[0].VisitDate.value;
+      if (datejis(vdate2)) {
+        if (cdatejis(vdate2)<cdatejis(vdate1)) {
+          seterror("VisitDateYear","Visit date cannot be over 49 days from initial entry of this record");
+        }
+      }
+    } catch(e) {}
+  }
+
+  /* END gvthelp code from CTMS */
+
+
+  function autonavrefresh(divid,startrec) {
+    var urlfunc="genfunc.exe?FULLFUNCTION^REFRESHSUMMATION|CLIENTNUMBER()|SUMMATION("+divid+")|STARTREC("+startrec+")|SESSIONID(||SESSIONID||)^";
+    try {document.getElementById(divid).innerHTML=waitgraphic()} catch(e) {}
+    try {document.querySelector('body').scrollIntoViewIfNeeded()} catch(e) {} // scroll to the first body tag
+    parent.fvalidate.location = urlfunc;
+  }
+  
+  
+  /* START client photo */
+
+  function setClientPicture() {
+    var pictureSrc = "||IMAGECLIENT^^CLIENTNUMBER^^MAXWIDTH300,MAXHEIGHT350||";
+    if(pictureSrc != 'images/john_doe.gif') {
+
+      try{
+        document.querySelector('#clientInfoHeaderIMG img').src = pictureSrc;
+      }catch(error){console.log('setClientPicture error : ', error)}
+
+    }
+    return;
+  }
+
+  function clientPhoto(){
+    //console.log('clientPhoto running ... ');
+    try{
+      openhyperlink('genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(UPLOADIMAGE)|CLIENTNUMBER(||CLIENTNUMBER||)|SESSIONID(S||SESSIONID||)^');
+    }catch(error){console.log('clientPhoto error : ', error)}
+
+  }
+
+  function directpicture() {
+    //console.log('directpicture running ... ')
+    try{
+      url="genfunc.exe?FULLFUNCTION^BLANKFORM|FORMNAME(DIRECTPICTURE)|CLIENTNUMBER(||CLIENTNUMBER||)|SESSIONID(S||SESSIONID||)|TIMER("+Date().toString()+")^";
+      window.open(url);
+    }catch(error){console.log('directpicture error : ', error)}
+
+  }
+
+  /* END client photo */
+// Start Ajax patch to prevent multiple requests to server - accredited to Travis Dillard 2026
+
+// --- Generic debounce helper ---
+function debounce(fn, wait) {
+	let t;
+	return function debounced(event) {
+		clearTimeout(t);
+		t = setTimeout(() => fn.call(this, event), wait);
+	};
+}
+
+/**
+ * Extract the 2nd arg of ajax_showOptions(this, <ARG2>, event) when ARG2 is a quoted string.
+ * Returns { value, literal, quote } or null.
+ *  - value: the de-quoted, unescaped JS string as received by the function
+ *  - literal: the original literal including quotes
+ *  - quote: the quote char used (' or ")
+ */
+function extractSecondArgQuoted(inline) {
+  // Match ajax_showOptions( <anything until comma> , <quoted string> , ... )
+  // Group 1 = quote char, Group 2 = content (handles \" or \')
+  const re = /\bajax_showOptions\s*\(\s*[^,]+,\s*(["'])(?:\\.|(?!\1).)*\1\s*,/;
+  const m = re.exec(inline);
+  if (!m) return null;
+
+  // Now re-run a more precise capture to get the inner content
+  const reCapture = /\bajax_showOptions\s*\(\s*[^,]+,\s*(["'])((?:\\.|(?!\1).)*)\1\s*,/;
+  const m2 = reCapture.exec(inline);
+  if (!m2) return null;
+
+  const quote = m2[1];
+  const inner = m2[2];            // still escaped per JS literal rules
+  const literal = m2[0].match(/(["']).*\1/)[0]; // the "'...'" or '"..."' segment
+
+  // Unescape common JS string escapes so `value` matches what the function receives
+  const value = inner.replace(/\\([\\'"bnrtfv])/g, (_, c) => {
+    switch (c) {
+      case "\\": return "\\";
+      case "'":  return "'";
+      case '"':  return '"';
+      case "b":  return "\b";
+      case "n":  return "\n";
+      case "r":  return "\r";
+      case "t":  return "\t";
+      case "f":  return "\f";
+      case "v":  return "\v";
+      default:   return c; // fallback
+    }
+  }).replace(/\\x([0-9A-Fa-f]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/\\u([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+
+  return { value, literal: m2[1] + inner + m2[1], quote };
+}
+
+// --- Process one element: wrap inline onkeyup if it contains ajax_showOptions ---
+function wrapInlineAjaxShowOptions(el, delayMs = 2000) {
+	const inline = el.getAttribute('onkeyup');
+	if (!inline) return false;
+	
+	// Only target handlers that call ajax_showOptions somewhere in the inline code
+	if (!/ajax_showOptions\s*\(/.test(inline)) return false;
+	
+	// Remove inline to prevent immediate execution
+	el.removeAttribute('onkeyup');
+	
+	// Extract the 2nd arg (your FULLFUNCTION^... string)
+	const extracted = extractSecondArgQuoted(inline);
+	const paramToExternalFile = extracted ? extracted.value : null;
+    
+	// Compile inline handler to a function(event) { ... }
+	const originalHandler = new Function('event', inline);
+	
+	// Debounce + preserve `this` and `event`
+	const debouncedHandler = debounce(function (event) {
+		const elRef = this; // safer if the same function is reused
+        
+    	// 1) Clear the value for the current element in "ajax_list_currentLetters".
+        ajax_list_currentLetters[elRef.name] = "";
+		
+		// 2) Normalize event for legacy function (Enter/Tab early-return logic)
+		const normalizedEvent = (event && typeof event.keyCode === 'number')
+			? event         // real keyup
+			: { keyCode: 0 }; // input/paste/etc.
+		
+		// 3) Run the original inline behavior (unchanged)
+		const result = originalHandler.call(elRef, normalizedEvent);
+        
+		// -- Preserve `return false;` behavior from inline handlers
+		if (result === false && event) {
+			event.preventDefault?.();
+			event.stopPropagation?.();
+		}
+		
+		// 4) Your EXTRA action: use the extracted param
+		// -- Guard against undefined buckets in ajax_list_cachedLists
+		const cacheBucket = ajax_list_cachedLists[paramToExternalFile] || {};
+		const isNotInCachedList = cacheBucket[elRef.value?.toLowerCase?.() || ''] === undefined;
+		if (paramToExternalFile != null && elRef.value != "" && isNotInCachedList) {
+			$("#ajax_listOfOptions")
+				.filter(function() {
+					return ($(this).css("display") == "none" || $(this).html() == "");
+				})
+				.html("<div class=\"optionDiv\"><b>Searching...</b></div>")
+				.css({
+					"display": "block"
+				});
+		}
+	}, delayMs);
+	
+	// Prefer `input` to catch paste/autofill/etc.
+	el.addEventListener('input', debouncedHandler);
+	// Also listen to `keyup` for original keyboard semantics (Enter/Tab)
+	el.addEventListener('keyup', debouncedHandler);
+	return true;
+}
+
+// --- Process all inputs on DOM ready ---
+function debounceAllAjaxShowOptionsInputs(delayMs = 2000) {
+	const all = document.querySelectorAll('input[onkeyup]');
+	all.forEach((el) => wrapInlineAjaxShowOptions(el, delayMs));
+}
+
+//$(debounceAllAjaxShowOptionsInputs(800));
+
+// End Ajax patch to prevent multiple requests to server - accredited to Travis Dillard 2026
+
+</script>
+
+
+
+||STARTSTRIP|ALWAYS|x^^SCREENPARM HELPFORMNAME^^x|xx||
+||STARTDISPLAY|ALWAYS|^^PERMANENT,SHOWHELP^^|YES||
+<script language="JavaScript">
+WriteResult('');
+
+if (document.forms[0]){
+for (i=0; i<document.forms[0].elements.length; i++) {
+    var el = document.forms[0].elements[i];
+    if (el.type=="text" || el.type=="textarea" || el.type=="select-one"){
+        el.insertAdjacentHTML("afterEnd","<img src=\"images\/help.png\" alt=\""+el.name+"\" onclick=\"LookupFieldInfo(\'"+el.name+"\')\">");
+    }
+}
+}
+
+if (parent.document.getElementById('HFSET')) {parent.document.getElementById('HFSET').rows = '0,*,80';}
+if (parent.document.getElementById('HFSETSUB')) {parent.document.getElementById('HFSETSUB').rows = '0,*,80';}
+
+function LookupFieldInfo(fieldname){
+    var sql=escape("SELECT Id, CATEGORYDESC, REPLACE(CAST(VALIDRULES as VARCHAR(200)),'|',''), name FROM DATADICT WHERE ([TABLE] = '||SCREENPARM HELPFORMNAME||') AND (NAME = '"+ fieldname +"')");
+    parent.fvalidate.location="genfunc.exe?FULLFUNCTION^PULLDATA|IDENTIFIER([||SCREENPARM HELPFORMNAME||].["+ fieldname +"])|ERROR(SUPPRESS)|SQL("+sql+")|SESSIONID(||SESSIONID||)|POPULATEFUNCTION(PopulateFieldInfo)|JAVASCRIPT(YES)^"
+    return;
+}
+
+
+function PopulateFieldInfo(numelementsper,totalelements,identifier,results){
+    if (totalelements==0) {
+        WriteResult('No Help Content Found for '+ identifier);
+        return;
+    }
+    if ("||SUPERFLAG||"=="Y" || instrjis("||GROUPLIST||","|ADMIN|")!=0) {
+        WriteResult('Notes about '+ identifier.toLowerCase() +' : <b>'+ ConvertBlankString(results[2]) +'</b> <a href=\"javascript:void EditHelpContent(\''+results[1]+'\',\''+results[4]+'\',\'||SESSIONID||\')\"><img src=\"images/edit.png\"></a><br>Business rules enforced: <b>'+ ConvertBlankString(results[3]) +'</b><input type=\"hidden\" name=\"CATEGORYDESCTEMP\" value=\"'+results[2]+'\">' );
+    }
+    else {
+        WriteResult('Notes about '+ identifier.toLowerCase() +' : <b>'+ ConvertBlankString(results[2]) +'</b><br>Business rules enforced: <b>'+ ConvertBlankString(results[3]) +'</b>' );
+    }
+    return;
+}
+
+function ConvertBlankString(strText) {
+    if (strText==""){
+        return 'None Specified';
+    }
+    else{
+        return strText;
+    }
+}
+
+function WriteResult(strResult){
+    if (parent.help) {
+        if (parent.help.document.getElementById('message')) {
+            parent.help.document.getElementById('message').style.display='';
+            parent.help.document.getElementById('message').innerHTML=strResult;
+        }
+        if (parent.help.document.getElementById('edit')) {
+            parent.help.document.getElementById('edit').style.display='none';
+        }
+    }
+}
+
+  
+
+
+
+</script>
+||ENDDISPLAY||
+||ENDSTRIP||
+  
+||STARTDISPLAY|ALWAYS|X^^SP SUMMATIONCONFIGURE^^X|XYESX||
+  <!-- 10/18/2021 david removing the in-line styles from form and moving them to modern.css -->
+  <!-- <style type="text/css">
+  .NotDisplayed  {
+    display: none;
+  }
+    
+    .HideDisplayTarget  {
+    display: none;
+  }
+  
+  .bullet:before{
+        content:"ï¿½ ";
+}
+    .SummOption   {
+      background-color: #ffb3b3;
+    }
+    .SummOptionSelected   {
+      background-color: #99ffbb;
+    }
+    
+    .WasHidden   {
+      background-color: #bfbfbf;
+    }
+    
+    .AddToSummation {
+       cursor: pointer;
+    }
+
+  </style> -->
+
+
+<script language="JavaScript">
+  /*Summation Builder Code Start*/
+  $(document).ready(function()  {
+  
+    console.log('summation configurator trueformname ', '||SP TRUEFORMNAME||')
+    
+    ///PULLDATA select FIELDNAME,FIELDTAG from fieldtag where TABLENAME='||SP TRUEFORMNAME||'
+    // create a list of the fieldtags to use as summation table headers
+    var fieldtags =[]
+    if(totalelements > 0){
+      results.forEach((record,index) => {
+        if(index > 0) {
+          fieldtags.push([record[1], record[2]])
+        } 
+      })
+    }
+    //console.log('fieldtags = ', fieldtags)
+    
+    
+    var testing = 0;
+    //Clear any functions firing on load then loop through all elements and remove display:none from them
+    $('body').attr('onload','');
+    $(':radio, :checkbox, :text, textarea, select').prop('disabled',true);
+    $(':radio, :checkbox, :text, textarea, select, li, tr, td, table, div, span, ul').each(function()  {
+      if($(this).attr('style') == 'display: none;')  {
+        $(this).attr('style','');
+        $(this).addClass('WasHidden');
+      }
+    });
+    
+    //Put a span around every field
+    ///PULLDATA SELECT TOP 1 FORMCONTENT FROM FORMMAINTENANCE WHERE BRANCH='||LICENSEFOLDER||' AND FORMNAME='SummationFLBody||SP TRUEFORMNAME||' AND DOCREVNO=' 0 ' ORDER BY CASE WHEN FORMKEY='||CUSTOMFOLDER||' THEN '' ELSE FORMKEY END
+    //let onlyOnce = true
+    $(':radio, :checkbox, :text, textarea, select').each(function()  {
+      //alert($(this).closest('div').prepend(fieldname));
+      var fieldname = $(this).prop('name');
+      //$(this).closest('li').prepend(fieldname);
+      $(this).wrap('<span class="RunThroughClass"></span>');
+      //$(this).parent().prepend(' <a src=""><span class="' + fieldname + ' SummOption AddToSummation"> Add Field Named ' + fieldname + ' ---> </span></a> ');
+      $(this).parent().prepend(' <a src=""><span class="' + fieldname + ' SummOption AddToSummation"> Add ' + fieldname + '</span></a> ');
+      //Check all fields on the form against existing summation and keep the ones already in the summation marked to be in again
+      var fieldstring = new String(fieldname);
+      var TheSQL = results[1][1].toUpperCase();
+/*      if(onlyOnce == true) {
+        console.log('full SQL = ', TheSQL)
+      }*/
+      var SqlStart = TheSQL.indexOf('|SQC');
+      var SqlEnd = TheSQL.indexOf('|TSSTART');
+      TheSQL = TheSQL.substring(SqlStart, SqlEnd);
+/*      if(onlyOnce == true) {
+        console.log('TheSQL = ', TheSQL)
+        onlyOnce = false
+      }*/
+      if(TheSQL.indexOf(fieldstring.toUpperCase()) >= 0)  {
+        var fieldpositionstart = TheSQL.indexOf(fieldstring.toUpperCase());
+        var InString = TheSQL.substring(fieldpositionstart - 1, fieldpositionstart + fieldstring.length);
+        if(InString == ' ' + fieldstring.toUpperCase() || InString == '.[' + fieldstring.toUpperCase() || InString == '\n' + fieldstring.toUpperCase() || InString == '[' + fieldstring.toUpperCase())  {
+          console.log('fieldname = ', fieldname)
+          $('.' + fieldname).removeClass('SummOption');
+          $('.' + fieldname).addClass('SummOptionSelected');
+        }
+      }
+    });
+    
+                   
+    //Hide any buttons except the onr to save the summation
+    $(':button').hide();
+    $('#ShowThisButton').show();
+    //$(':checkbox').hide();
+    
+
+    //When a field is clicked either add or subtract it from the list of fields to be included
+    $('.AddToSummation').on('click',function()  {
+      var spanclass = $(this).prop('class');
+      var spanclassfield = spanclass.indexOf(' ');
+      spanclass = spanclass.substring(0,spanclassfield);
+      if($(this).hasClass('SummOption'))  {
+      $('.' + spanclass).removeClass('SummOption');
+      $('.' + spanclass).addClass('SummOptionSelected');
+      } else {
+      $('.' + spanclass).removeClass('SummOptionSelected');
+      $('.' + spanclass).addClass('SummOption');
+      }
+      //alert('yuup');
+    });
+  });
+  
+  var MultiField = ''
+
+
+
+  ///PULLDATA select FIELDNAME,FIELDTAG from fieldtag where TABLENAME='||SP TRUEFORMNAME||'
+  // create a list of the fieldtags to use as summation table headers - do this outside of SaveConfiguration to prevent PULLDATA's from colliding
+  var fieldtags =[]
+  if(totalelements > 0){
+    results.forEach((record,index) => {
+      if(index > 0) {
+        fieldtags.push([record[1], record[2]])
+      } 
+    })
+  }
+  //console.log('fieldtags = ', fieldtags)
+
+  
+ function SaveConfiguration()  {
+ ///PULLDATA SELECT DOCSERNO,FORMKEY,FORMREVISIONNOTES FROM FORMMAINTENANCE WHERE BRANCH='||LICENSEFOLDER||' AND FORMNAME='SummationFLBody||SP TRUEFORMNAME||' AND DOCREVNO=' 0 '
+   var gg = 0;
+   for (var xxy=1; xxy<=totalelements; xxy++) {
+   //alert(results[xxy][3]);
+     if(results[xxy][3] != 'Initial load from Rebuild' && results[xxy][3] != 'Managed by Configure Summation Wizard') {
+       var msgtemp = confirm("There may be a custom change made to this summation which may be overwritten.  Continue?");
+       if (msgtemp) { gg = 1 } else { gg = 7 }
+     }
+   }
+   if (gg == 7) {
+         parent.window.close();
+         return functionreturnvalue;
+       }
+    ///PULLDATA SELECT [name], CASE WHEN LINKTABLEOVERRIDE = '' THEN LINKTABLE ELSE LINKTABLEOVERRIDE END, CASE WHEN LINKDESCRIPTIONOVERRIDE = '' OR LINKDESCRIPTIONOVERRIDE IS NULL THEN LINKDESCRIPTION ELSE LINKDESCRIPTIONOVERRIDE END, CASE WHEN LINKFIELDOVERRIDE = '' OR LINKFIELDOVERRIDE IS NULL THEN LINKFIELD ELSE LINKFIELDOVERRIDE END FROM DataDict where [table] = '||SP TRUEFORMNAME||'
+    var f = document.forms['savesummation'];
+    var sqlstatement = 'f.id,\n f.docserno,\n f.VISITTM,\n f.VISITDT,\n f.USERID';
+    var columnheadings = '';
+    var columnpop = '';
+    var fieldcount = 0;
+    var joinstatement = '';
+    var IsClientForm = false;
+
+   //Get the field names of fields to be included in the new summation
+   $('.AddToSummation').each(function()  {
+     if($(this).hasClass('SummOptionSelected'))  {
+       var field = $(this).prop('class');
+       var namelength = field.indexOf(' ');
+       field = field.substring(0,namelength);
+       if(MultiField != field)  {
+         if($('.' + field).length > 1)  {
+           MultiField = field;
+         }
+
+         console.log('fieldtag prompt ? field = ', field)
+         // use the fieldtag if there is one for this field
+         let fieldtag
+         fieldtags.forEach(record => {
+           if(record[0].toUpperCase() == field.toUpperCase() ) {
+             fieldtag = record[1].toUpperCase()
+           }
+         })
+         fieldtag = fieldtag == '' ? field : fieldtag; // use original field value if fieldtag does not exist
+         
+         //var heading = prompt('Please select a column heading for ' + field, field);
+         var heading = prompt('Please select a column heading for ' + field, fieldtag);
+         
+
+         field = field.toUpperCase();
+         //console.log('field = ', field)
+         //Build the sql statement...
+         
+         for(var x = 1; x <= totalelements; x++){
+           //console.log('inner loop results[x] = ', results[x])
+           if(results[x][1] == 'CLIENTNUMBER') {
+             IsClientForm = true;
+           }
+           if(results[x][1] == field)  {
+             if(results[x][2] != '')  {
+               if(results[x][2].toUpperCase() != 'Q_PROVIDER' && results[x][2].toUpperCase() != 'PROVIDER' && results[x][2].toUpperCase() != 'Q_HRFORM' && results[x][2].toUpperCase() != 'HRFORM') {
+                 //If not pulling from provider or hrform use choice table
+                 //console.log('path 1 results[x][3] = ', results[x][3])
+                 if(results[x][3] == '')  {
+                   //console.log('path 1a results[x][3] = ', results[x][3])
+                   sqlstatement = sqlstatement + ',\n[' + results[x][2] + x + '].[DESCRIPTION] as [' + field + ']';
+                 } else {
+                   //console.log('path 1b results[x][3] = ', results[x][3])
+                   
+                   let adjustedLinkTableValue = results[x][3].toUpperCase()
+                   
+                   if(adjustedLinkTableValue.indexOf('CODE') > 0) {
+                     // probably a master table with fields decription and code
+                     // adding table name before CODE to fully qualify the definition and prevent ambiguity
+                     adjustedLinkTableValue = adjustedLinkTableValue.replace('CODE', `${results[x][2]+x}.CODE`)
+                   } else if (adjustedLinkTableValue.indexOf(' ') > 0 && (adjustedLinkTableValue.indexOf('&') == -1 && adjustedLinkTableValue.indexOf('+') == -1) ) {
+                     // has a space, but does not have a '+' or '&', so most likely an alias and the alias should be removed
+                     adjustedLinkTableValue = adjustedLinkTableValue.split(' ')[0]
+                   }
+
+                   sqlstatement = sqlstatement + ',\n[' + results[x][2] + x + '].' + adjustedLinkTableValue + ' as [' + field + ']';
+                 }
+               }
+
+               //If coming from provider use provider join by default
+               if(results[x][2].toUpperCase() == 'Q_PROVIDER' || results[x][2].toUpperCase() == 'PROVIDER')  {
+                 //console.log('path 2 results[x][3] = ', results[x][3])
+                 if(results[x][3] == '')  {
+                   sqlstatement = sqlstatement + ',\n [Q_PROVIDER' + x + '].[PROVIDERNAME] as [' + field + ']';
+                 } else {
+                   sqlstatement = sqlstatement + ',\n [Q_PROVIDER' + x + '].[' + results[x][3] + '] as [' + field + ']';
+                 }
+               }
+
+               //I coming from HRForm use the HRForm join by default
+               if(results[x][2].toUpperCase() == 'Q_HRFORM' || results[x][2].toUpperCase() == 'HRFORM')  {
+                 //console.log('path 3 results[x][3] = ', results[x][3])
+                 if(results[x][3] == '')  {
+                   sqlstatement = sqlstatement + ',\n [Q_HRFORM' + x + '].[EMPLOYEENAME] as [' + field + ']';
+                 } else {
+                   sqlstatement = sqlstatement + ',\n [Q_HRFORM' + x + '].[' + results[x][3] + '] as [' + field + ']';
+                 }
+               }
+
+               //This does the same as above except for the join statement
+               if(results[x][2].toUpperCase() == 'Q_PROVIDER' || results[x][2].toUpperCase() == 'PROVIDER')  {
+                 joinstatement = joinstatement + 'Left Join [Q_PROVIDER] as [Q_PROVIDER' + x + '] ON ' + 'f.[' + field + '] = [Q_PROVIDER' + x +'].[' + results[x][4] + ']\n';
+               }
+               if(results[x][2].toUpperCase() == 'Q_HRFORM' || results[x][2].toUpperCase() == 'HRFORM')  {
+                 joinstatement = joinstatement + 'Left Join [Q_HRFORM] as [Q_HRFORM' + x + '] ON ' + 'f.[' + field + '] = [Q_HRFORM' + x +'].[' + results[x][4] + ']\n';
+               }
+               if(results[x][2].toUpperCase() != 'Q_PROVIDER' && results[x][2].toUpperCase() != 'PROVIDER' && results[x][2].toUpperCase() != 'Q_HRFORM' && results[x][2].toUpperCase() != 'HRFORM') {
+                 joinstatement = joinstatement + 'Left Join [' + results[x][2] + '] as [' + results[x][2] + x + '] ON ' + 'f.[' + field + '] = [' + results[x][2] + x +'].[' + results[x][4] + ']\n';
+               }
+             } else {
+
+               //Otherwise use the form name/field name
+               //console.log('path else results[x][2] = ', results[x][2],', and results[x][3] = ', results[x][3])
+               sqlstatement = sqlstatement + ',\n' + 'f.[' + field + '] as [' + field + ']';
+               //alert(sqlstatement);
+             }
+           }
+         }
+
+         //Populate the column headings...
+         columnheadings = columnheadings + '<th>' + heading + '</th>\n';
+         columnpop = columnpop + '<td>\|\|SF ' + field + '\|\|</td>\n';
+         //alert(columnpop);
+       }
+     }
+   });
+
+    // START 00E20240607115135862 - add prompts to include Edited By and Edited On to the end of the Summation
+    if(confirm('Should the Summation include "Edited By"?')) {
+      columnheadings += '<th>Edited By</th>\n';
+      columnpop += '<td>\|\|SF UserId\|\|</td>\n';             
+    }
+    
+    if(confirm('Should the Summation include "Edited On"?')) {
+      columnheadings += '<th>Edited On</th>\n';
+      columnpop += '<td align="center">\|\|SF VisitDt\|\| \|\|SF VisitTm\|\|</td>\n';        
+    }    
+    // END 00E20240607115135862 - add prompts to include Edited By and Edited On
+       
+    //Fill in the hidden fields for save...
+    ||FOLDERLOCATIONSJS||
+    if (folderlocations[1] == 'modules\\ehr_live\\') {
+        customfolderset = folderlocations[2].replace("\\","");
+    } else {
+        customfolderset = folderlocations[1].replace("\\","");
+    }
+        f.FORMKEY.value = customfolderset;
+///PULLDATA SELECT DOCSERNO,FORMKEY,FORMREVISIONNOTES FROM FORMMAINTENANCE WHERE BRANCH='||LICENSEFOLDER||' AND FORMNAME='SummationFLBody||SP TRUEFORMNAME||' AND DOCREVNO=' 0 '
+   var gg = 0;
+   for (var xxy=1; xxy<=totalelements; xxy++) {
+   //alert(results[xxy][3]);
+     if(results[xxy][3] != 'Initial load from Rebuild' && results[xxy][3] != 'Managed by Configure Summation Wizard') {
+       var msgtemp = confirm("There may be a custom change made to this summation which may be overwritten.  Continue?");
+       if (msgtemp) { gg = 1 } else { gg = 7 }
+     }
+   }
+   if (gg == 7) {
+         parent.window.close();
+         return functionreturnvalue;
+       }
+        //jeff
+        var docserno="||PREGENDOCSERNO||";
+        for (xx=1; xx<=totalelements; xx++) {
+              if (results[xx][2]==customfolderset) {docserno=results[xx][1]}
+        }
+        f.DOCSERNO.value = docserno
+        var t = '<ht' + 'ml>\n';
+          t = t + '<he' + 'ad>\n';
+          t = t + '</he' + 'ad>\n';
+          t = t + '<script language="JavaScript">\n';
+          t = t + '</script';
+          t = t + '>\n';
+          t = t + '<script language="VBScript">\n';
+          t = t + '</script';
+          t = t + '>\n';
+          t = t + '<bo' + 'dy>\n';
+          t = t + '<div class="tableAction"><a href="javascript:void refreshsummation(\'\|\|SP SUMMATION\|\|\',\'0\',\'\|\|SP CURRENTSERIAL\|\|\')"><img alt="Refresh List" src="images/refresh-line.svg" /> Refresh</a>\|\|STARTSTRIP\|ALWAYS\|X^^SP ADDSTYLE^^X\|XnoneX\|\|<a href="javascript:void addsummationrecordchild(\'\|\|SP SUMMATION\|\|\',\'\|\|SP FORMNAME\|\|\',\'\|\|SP CURRENTSERIAL\|\|\')"><img alt="Add New" src="images/add.gif" /> Add</a> \|\|ENDSTRIP\|\|\|\|STARTSTRIP\|ALWAYS\|X^^SP ADDSTYLE^^X\|XnoneX\|\|<a href="javascript:void addsummationrecordchilduselast(\'\|\|SP SUMMATION\|\|\',\'\|\|SP FORMNAME\|\|\',\'\|\|SP CURRENTSERIAL\|\|\')"><img alt="Copy Most Recent" src="images/document-duplicate-line.svg" /> Copy</a> \|\|ENDSTRIP\|\|</div>\n';
+          t = t + '<!--_AUTONAVIGATION-->';
+          t = t + '\|\|SQC SELECT ';
+          t = t + sqlstatement + '\n';
+          t = t + ' FROM ^^SP FORMNAME^^ f\n' + joinstatement + ' ^^SP EXTRAJOINS^^ WHERE ';
+          if(IsClientForm == true) {
+          t = t + 'f.CLIENTNUMBER=\'^^CLIENTNUMBER^^\' AND '
+          }
+          t = t + 'f.DOCREVNO=\' 0 \' ^^SP EXTRASQL^^ ORDER BY f.DOCSERNO DESC\|\| \|\|TSSTART\|\|\n';
+          t = t + '<table cellspacing="0" class="summary responsive">\n';
+          t = t + '<thead>\n';
+          t = t + '<tr>\n';
+          t = t + '<th class="colAction">Action</th>\n';
+          t = t + columnheadings + '\n';
+          t = t + '<!-- INSERT POINTHEAD DO NOT MOVE OR REMOVE THIS COMMENT -->\n';
+          t = t + '</tr>\n';
+          t = t + '</thead>\n';
+          t = t + '<tbody>\n';
+          t = t + '<tr class="\|\|ALTERNATE \|altrow\|\|">\n';
+          t = t + '<td class="colAction"><a href="javascript:void editsummationrecordchild(\'\|\|SP SUMMATION\|\|\',\'\|\|SP FORMNAME\|\|\',\'\|\|SF DOCSERNO\|\|\',\'\|\|SP CURRENTSERIAL\|\|\')">\|\|SP VIEWEDITTEXT\|\|</a> <a href="javascript:void completeprintform(\'\|\|SP FORMNAME\|\|\',\'\|\|SF DOCSERNO\|\|\')">Print</a> \|\|STARTSTRIP\|ALWAYS\|X^^SP DELETESTYLE^^X\|XnoneX\|\|<a href="javascript:void deletesummationrecord(\'\|\|SP SUMMATION\|\|\',\'\|\|SP FORMNAME\|\|\',\'\|\|SF DOCSERNO\|\|\')">Delete</a> \|\|ENDSTRIP\|\|\|\|STARTSTRIP\|ALWAYS\|X^^SP ADDSTYLE^^X\|XnoneX\|\|<a href="javascript:void addsummationrecordchildselectlast(\'\|\|SP SUMMATION\|\|\',\'\|\|SP FORMNAME\|\|\',\'\|\|SF DOCSERNO\|\|\',\'\|\|SP CURRENTSERIAL\|\|\')">Copy</a>\|\|ENDSTRIP\|\|</td>\n';
+          t = t + columnpop + '\n';
+          t = t + '<!-- INSERT POINTDETAIL DO NOT MOVE OR REMOVE THIS COMMENT -->\n';
+          t = t + '</tr>\n';
+          t = t + '</tbody>\n';
+          t = t + '</table>\n';
+          t = t + '</bo' + 'dy>\n';
+          t = t + '</ht' + 'ml>';
+          f.FORMCONTENT.value = t;
+          //Added with Mass Update
+	try {window.removeEventListener("beforeunload", beforeUnloadHandler);} catch(e) {}
+	//End of code added with Mass Update
+    
+    // do not save during testing
+    //return 
+	f.submit();
+  }
+  
+  function QuickSubmitReturnSummation()  {
+  var f = document.forms['savesummation'];
+  alert('Summation Configuration Saved');
+  parent.window.opener.refreshsummation(f.FORMNAME.value);
+  parent.window.close();
+  }
+
+ </script>
+
+<script language="VBScript">
+</script>
+  
+  <div class="entire" align="center">
+    <div class="td20">
+      <input type="button" name="SaveConfigure" id="ShowThisButton" onclick="SaveConfiguration()" value="Save Summation Configuration">
+    </div>
+  </div>
+  
+||ENDDISPLAY||
+
+||STARTSTRIP|ALWAYS|^^PERMANENT,SHOWHELP^^|YES||
+<script language="JavaScript">
+if (parent.document.getElementById('HFSET')) {parent.document.getElementById('HFSET').rows = '0,*,0';}
+if (parent.document.getElementById('HFSETSUB')) {parent.document.getElementById('HFSETSUB').rows = '0,*,0';}
+</script>
+||ENDSTRIP||
+
+  <script type="text/javascript">
+    $(document).ready(function()  {
+$('input').each(function()  {
+if($(this).attr('onchange') == 'subOptions(this)') {
+subOptions(this);
+}
+});
+});
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function()  {
+//    if('||DOCSERNO||' == '') {
+//    for(var x = 0; x <= 35; x++){
+//    try {clearsignew(x)} catch(e) { }
+//    }
+//    }
+    $('.autoexpand').on('blur',function()  {
+    //CleanTheText(this);
+    cleanup(0, this);
+    });
+    });
+    
+    function cleanup(opt, field) {
+         o=field;
+         gg=field.value;
+         while (instrjis(gg," \n")!=0) {
+             tt=instrjis(gg," \n");
+             gg=leftjis(gg,tt-1)+midjis(gg,tt+1);
+         }
+         while (leftjis(gg,1)=="\n") {
+             gg=midjis(gg,2);
+         }
+         while (rightjis(gg,1)=="\n") {
+             gg=leftjis(gg,lenjis(gg)-1);
+         }
+         while (instrjis(gg,"\n\n\n")!=0) {
+             tt=instrjis(gg,"\n\n\n");
+             gg=leftjis(gg,tt-1)+midjis(gg,tt+1);
+         }
+         if (opt==1) {
+             tt=instrjis(gg,"\n-----------------");
+             if (tt!=0) {gg=leftjis(gg,tt-1)}
+         }
+         o.value=gg;
+      }
+      
+      
+      function CleanTheText(field) {
+      var o = field.value;
+      var str = '';
+      var p = '';
+      for(var x=0; x <= o.length; x++) {
+        var char1 = o.charAt(x);
+        var cc = char1.charCodeAt(0);
+        if((cc > 31 && cc < 126) || cc == 10 || cc == 13 || cc == 32) {
+        if(cc == 32) {
+        str = str +='• '
+        } else {
+        str = str + char1
+        }
+      }
+      field.value = str;
+      }
+      }
+</script>
+
+||STARTDISPLAY|ALWAYS|X^^SP REPORTCONFIGURE^^X|XYESX||
+
+<style type="text/css">
+/*the following css is applied in the visual assist for the report wizard*/
+
+  span.RunThroughClass a .TESTRIGHTANSWERS, span.RunThroughClass a .TESTTOTALANSWERS, span.RunThroughClass a .TESTPERCENT, span.RunThroughClass a .PortalUserID, span.RunThroughClass a .CLIENTNUMBER, span.RunThroughClass a .BODY {
+    display: none !important;   
+}
+
+a.spangvtpagehelp-help {
+    display: none !important;
+}
+
+#SaveButtons {
+    display: none !important;
+}
+
+.clientInfoAlert, .clientInfoThumbnail, .clientInfoTitle, .tableAction {
+    display: none !important;
+}
+    
+    
+
+  </style>
+
+
+<script type="text/javascript">
+
+function findfield(gvtfldnm) {
+///PULLDATA SELECT UPPER(SC.[NAME]) FROM SYSCOLUMNS SC,SYSOBJECTS SO WHERE SO.ID=SC.ID AND SO.[NAME]='||SP TRUEFORMNAME||' and '[RAW]'='[RAW]'
+   for (xgvt=1; xgvt<=totalelements; xgvt++) {
+       if (results[xgvt][1]==gvtfldnm.toUpperCase()) {return true}
+   }
+   return false;
+}
+
+
+
+$(document).ready(function()  {
+
+$(':button').hide();
+$('#ShowThisButton').show();
+
+var fcount = 0
+    var fnames=[]
+var duplicates=[]
+    document.querySelectorAll('input').forEach((ele,index)=>{
+if (ele.type=='checkbox' || ele.type=='radio'){
+if (fcount==0){
+    fnames.push(ele.name)
+}
+        if(fcount>0){
+
+           if(fnames.includes(ele.name)){
+               
+               if(duplicates.includes(ele.name)==false){
+                   duplicates.push(ele.name)
+               }
+           } 
+            
+            fnames.push(ele.name)
+        }
+    fcount++
+}
+    })
+    
+//console.log(fnames)
+//console.log(new Set(fnames))
+console.log(duplicates, 'from the footer for report wizard')
+
+var duplicateProcessed=[]
+
+$('form :radio, form :checkbox, form :text, form textarea, form select').each(function()  {
+      //alert($(this).closest('div').prepend(fieldname));
+    var fieldname = $(this).prop('name');
+    //$(this).closest('li').prepend(fieldname);
+   
+   if((duplicates.includes(fieldname) && duplicateProcessed.includes(fieldname)==false) || duplicates.includes(fieldname)==false){
+   duplicateProcessed.push(fieldname)
+   $(this).wrap('<span class="RunThroughClass"></span>');
+//    $(this).parent().prepend(' <a src=""><span class="' + fieldname + ' SummOption AddToSummation">Add</span><span class="tooltip"> Field Named ' + fieldname + '</span></a> ')
+    if (findfield(fieldname)) {
+       $(this).parent().prepend(' <a src="" title="Field: '+fieldname+'"><span class="' + fieldname + ' SummOption AddToSummation">Add</span></a>') // <span class="tooltip"> Field Named ' + fieldname + '</span></a> ')
+    }
+    //$(this).parent().prepend(' <a src=""><span class="' + fieldname + ' SummOption AddToSummation"> Add Field Named ' + fieldname + ' ---> </span></a> ');
+    
+    }
+    });
+    
+    $('.AddToSummation').on('click',function()  {
+    var TotalSelectedFields = '';
+    var thetestvar = $(this).closest('tr, li, .entire').text();
+    var thetag = $(this).text();
+    var tagposition = thetestvar.indexOf(thetag);
+    var fieldheading = thetestvar.substring(0,tagposition);
+    while(fieldheading.indexOf(' ---> ') > 0) {
+    fieldheading = fieldheading.substring(fieldheading.indexOf(' ---> ') + 6,fieldheading.length);
+    }
+      var spanclass = $(this).prop('class');
+      var spanclassfield = spanclass.indexOf(' ');
+      spanclass = spanclass.substring(0,spanclassfield);
+      if($(this).hasClass('SummOption'))  {
+      $('.' + spanclass).removeClass('SummOption');
+      $('.' + spanclass).addClass('SummOptionSelected');
+      } else {
+      $('.' + spanclass).removeClass('SummOptionSelected');
+      $('.' + spanclass).addClass('SummOption');
+      }
+      $('.SummOptionSelected').each(function() {
+      var thetestvar = $(this).closest('tr, li, .entire').text();
+    var thetag = $(this).text();
+    var tagposition = thetestvar.indexOf(thetag);
+    var fieldheading = thetestvar.substring(0,tagposition);
+    while(fieldheading.indexOf(' ---> ') > 0) {
+    fieldheading = fieldheading.substring(fieldheading.indexOf(' ---> ') + 6,fieldheading.length);
+    }
+    fieldheading = fieldheading.replace(/[\n\r]+/g, '')
+    if(TotalSelectedFields.indexOf(fieldheading) < 0) {
+    TotalSelectedFields = TotalSelectedFields + fieldheading + '<br>';
+    }
+    });
+      //alert('yuup');
+      $('#FieldList').val(TotalSelectedFields);
+    });
+    });
+    
+    
+    var MultiField = ''
+    
+    
+    function SaveConfiguration()  {
+    ///PULLDATA SELECT [name], CASE WHEN LINKTABLEOVERRIDE = '' THEN LINKTABLE ELSE LINKTABLEOVERRIDE END, CASE WHEN LINKDESCRIPTIONOVERRIDE = '' OR LINKDESCRIPTIONOVERRIDE IS NULL THEN LINKDESCRIPTION ELSE LINKDESCRIPTIONOVERRIDE END, CASE WHEN LINKFIELDOVERRIDE = '' OR LINKFIELDOVERRIDE IS NULL THEN LINKFIELD ELSE LINKFIELDOVERRIDE END FROM DataDict where [table] = '||SP TRUEFORMNAME||'
+    var f = document.forms['savesummation'];
+    var sqlstatement = '';
+    var columnheadings = '';
+    var columnpop = '';
+    var fieldcount = 0;
+    var joinstatement = '';
+    var IsClientForm = false;
+    
+    //Get the field names of fields to be included in the new summation
+    $('.AddToSummation').each(function()  {
+      if($(this).hasClass('SummOptionSelected'))  {
+        var field = $(this).prop('class');
+        var namelength = field.indexOf(' ');
+        field = field.substring(0,namelength);
+        if(MultiField != field)  {
+          if($('.' + field).length > 1)  {
+                MultiField = field;
+             }
+        //var heading = prompt('Please select a column heading for ' + field, field);
+        field = field.toUpperCase();
+        //Build the sql statement...
+          for(var x = 1; x <= totalelements; x++){
+            if(results[x][1] == 'CLIENTNUMBER') {
+            IsClientForm = true;
+            }
+            if(results[x][1] == field)  {
+              if(results[x][2] != '')  {
+                if(results[x][2].toUpperCase() != 'Q_PROVIDER' && results[x][2].toUpperCase() != 'PROVIDER' && results[x][2].toUpperCase() != 'Q_HRFORM' && results[x][2].toUpperCase() != 'HRFORM') {
+                //If not pulling from provider or hrform use choice table
+                if(results[x][3] == '')  {
+                  sqlstatement = sqlstatement + ',<br>[' + results[x][2] + x + '].[DESCRIPTION] as [' + field + ']';
+                } else {
+                  sqlstatement = sqlstatement + ',<br>[' + results[x][2] + x + '].[' + results[x][3] + '] as [' + field + ']';
+                }
+              }
+              
+              //If coming from provider use provider join by default
+              if(results[x][2].toUpperCase() == 'Q_PROVIDER' || results[x][2].toUpperCase() == 'PROVIDER')  {
+                if(results[x][3] == '')  {
+                  sqlstatement = sqlstatement + ',<br> [Q_PROVIDER' + x + '].[PROVIDERNAME] as [' + field + ']';
+                } else {
+                  sqlstatement = sqlstatement + ',<br> [Q_PROVIDER' + x + '].[' + results[x][3] + '] as [' + field + ']';
+                }
+              }
+              
+              //I coming from HRForm use the HRForm join by default
+              if(results[x][2].toUpperCase() == 'Q_HRFORM' || results[x][2].toUpperCase() == 'HRFORM')  {
+                if(results[x][3] == '')  {
+                  sqlstatement = sqlstatement + ',<br> [Q_HRFORM' + x + '].[EMPLOYEENAME] as [' + field + ']';
+                } else {
+                  sqlstatement = sqlstatement + ',<br> [Q_HRFORM' + x + '].[' + results[x][3] + '] as [' + field + ']';
+                }
+              }
+              
+              //This does the same as above except for the join statement
+                if(results[x][2].toUpperCase() == 'Q_PROVIDER' || results[x][2].toUpperCase() == 'PROVIDER')  {
+                  joinstatement = joinstatement + 'Left Join [Q_PROVIDER] as [Q_PROVIDER' + x + '] ON ' + '[||SP TRUEFORMNAME||].[' + field + '] = [Q_PROVIDER' + x +'].[' + results[x][4] + ']<br>';
+                }
+                if(results[x][2].toUpperCase() == 'Q_HRFORM' || results[x][2].toUpperCase() == 'HRFORM')  {
+                  joinstatement = joinstatement + 'Left Join [Q_HRFORM] as [Q_HRFORM' + x + '] ON ' + '[||SP TRUEFORMNAME||].[' + field + '] = [Q_HRFORM' + x +'].[' + results[x][4] + ']<br>';
+                }
+                if(results[x][2].toUpperCase() != 'Q_PROVIDER' && results[x][2].toUpperCase() != 'PROVIDER' && results[x][2].toUpperCase() != 'Q_HRFORM' && results[x][2].toUpperCase() != 'HRFORM') {
+                  joinstatement = joinstatement + 'Left Join [' + results[x][2] + '] as [' + results[x][2] + x + '] ON ' + '[||SP TRUEFORMNAME||].[' + field + '] = [' + results[x][2] + x +'].[' + results[x][4] + ']<br>';
+                }
+        } else {
+        
+        //Otherwise use the form name/field name
+          if(sqlstatement == '') {
+            sqlstatement = '||SP TRUEFORMNAME||.[' + field + '] as [' + field + ']';
+          } else {
+            sqlstatement = sqlstatement + ',<br>' + '||SP TRUEFORMNAME||.[' + field + '] as [' + field + ']';
+            //alert(sqlstatement);
+          }
+        }
+          }
+        }
+        }
+      }
+    });
+    joinstatement = 'from ||SP TRUEFORMNAME|| <br><br>' + joinstatement + '<br><br>WHERE [||SP TRUEFORMNAME||].docrevno = \' 0 \'';
+    parent.window.opener.SetTableFieldList('||SP TRUEFORMNAME||',$('#FieldList').val(),sqlstatement,joinstatement);
+    parent.window.close();
+    $('#FullFormSearch').removeClass('NotDisplayed');
+    //alert(sqlstatement);
+    //alert(joinstatement);
+    return;
+    }
+
+  </script>  
+  
+  <div class="entire" align="center">
+    <div class="td20">
+      <input type="button" name="SaveConfigure" id="ShowThisButton" onclick="SaveConfiguration()" value="Save Fields to report">
+    </div>
+  </div>
+    
+    <div class="entire NotDisplayed" align="center" style="display:none">  <!-- added style=display none since class not always on the form -->
+    <div class="td20">
+      <textarea name="FieldList" id="FieldList" style="width: 450px; height: 20px" class="autoexpand"></textarea>
+    </div>
+  </div>
+    ||ENDDISPLAY||
+
+
+||STARTDISPLAY|ALWAYS|X^^SP FUNCTION^^|XPREVIEWSCREEN||
+  <div class="entire" align="center">
+    <div class="td20">
+      <input type="button" name="PShowAll" onclick="previewshowall()" value="Show All Hidden Fields">
+    </div>
+  </div>
+
+<script language="Javascript">
+
+oldbgcolor=""
+
+function previewshowall() {
+// 1-fldname 2-dependent fld 3-dependent val
+     for (x=1; x<=hfldc; x++) {
+        $(".q"+hfldlist[x][1]).show();
+        $(".q"+hfldlist[x][1]).addClass("emphasis");
+        $(".q"+hfldlist[x][1]).attr('title', 'This field is hidden unless field '+hfldlist[x][2]+' has value(s): '+hfldlist[x][3]);
+        $(".q"+hfldlist[x][1]).mouseenter(function(){
+            classList = $(this).attr('class').split(/\s+/);
+            fld="";
+            for (x=0; x<classList.length; x++) {
+               if (leftjis(classList[x],1)=="q") {fld=midjis(classList[x],2); break}
+            }
+            console.log("Field found mousein: "+fld);
+            for (x=1; x<=hfldc; x++) {
+               if (fld==hfldlist[x][1]) {
+                    $(".q"+hfldlist[x][2]).css("background-color", "yellow");
+               }
+            }
+        });
+        $(".q"+hfldlist[x][1]).mouseout(function(){
+            classList = $(this).attr('class').split(/\s+/);
+            fld="";
+            for (x=0; x<classList.length; x++) {
+               if (leftjis(classList[x],1)=="q") {fld=midjis(classList[x],2); break}
+            }
+            console.log("Field found mouseout: "+fld);
+            for (x=1; x<=hfldc; x++) {
+               if (fld==hfldlist[x][1]) {
+                    $(".q"+hfldlist[x][2]).css("background-color", "rgba(0, 0, 0, 0)");
+               }
+            }
+        });
+     }
+}
+
+function menter(g) {
+   console.log("Entering: "+g);
+}
+
+var hfldlist=new Array();
+hfldc=0;
+
+function caddfld(g,g2,g3) {
+   for (x=1; x<=hfldc; x++) {
+      if (hfldlist[x]==g) {return}
+   }
+   hfldc=hfldc+1;
+   hfldlist[hfldc]=new Array(3)
+   hfldlist[hfldc][1]=g;
+   hfldlist[hfldc][2]=g2;
+   hfldlist[hfldc][3]=g3;
+}
+
+function checkhide(o,o2fld,vx) {
+   caddfld(o2fld,o.name,vx);   
+   o2=document.forms[0].elements[o2fld];
+   v=vx;
+   v1="";
+   typ="";
+   typ2="";
+// update in case of invalid field
+   try {
+     typ = o.type;
+     typ2 = o2.type;
+   } catch(e) {typ2="Nofield"}
+   nm=o.name;
+   nm2=o2fld;
+   multi=false;
+   multi2=false;
+   if (typ==undefined) {typ=o[0].type}
+   if (typ2==undefined) {typ2=o2[0].type}
+   if (nm==undefined) {nm=o[0].name}
+   if (nm2==undefined) {nm2=o2[0].name}
+   if (o.length>0) {multi=true}
+   try {
+     if (o2.length>0) {multi2=true}
+   } catch(e) {}
+   $(".fld"+nm2).hide();
+   vl="";
+   if (multi) {
+      for (gg=0; gg<o.length; gg++) {
+         if (o[gg].checked && o[gg].value!="") {vl=vl+o[gg].value+","}
+         if (o[gg].selected) {vl=vl+o[gg].value+","}
+      }   
+   } else {
+        vl=o.value;
+        if (typ=="checkbox" && !o.checked) {vl=""}
+   }
+   showit=false;
+   if (v=="*" && vl!="") {showit=true}
+   v=v+",z";
+   while (v!="z") {
+      tt=instrjis(v,",");
+      if (instrjis(ucasejis(","+vl+","),ucasejis(","+leftjis(v,tt-1)+","))!=0) {showit=true}
+      v=midjis(v,tt+1);
+   }
+   if (showit) {
+        $(".fld"+nm2).show()
+   } else {
+     if (typ2=="Nofield") {
+//now set all items within the div to blank.....
+          $("#"+o2fld).find("input[type='text'], input[type='email'], textarea, select").val("");
+          $("#"+o2fld).find("input[type='radio'], input[type='checkbox']").attr("checked",false);
+          return
+     }
+     if (multi2) {
+        for (gg=0; gg<o2.length; gg++) {
+           try {
+             o2[gg].checked=false;
+           } catch (e) {}
+           try {
+             o2[gg].selected=false;
+           } catch (e) {}
+        }   
+     } else {
+        o2.value="";
+     }
+//now set all items within the div to blank.....
+     $("#"+o2fld).find("input[type='text'], input[type='email'], textarea, select").val("");
+     $("#"+o2fld).find("input[type='radio'], input[type='checkbox']").attr("checked",false);
+   }
+}
+
+
+</script>
+
+||ENDDISPLAY||  
+
+
+<form action="genfunc.exe" method="POST" enctype="multipart/form-data" name="stickyform" target="fvalidate">
+<div id="stickysavediv">
+<input type="hidden" name="FUNCTION" value="STICKYNOTE">
+<input type="hidden" name="SESSIONID" value="||SESSIONID||">
+<input type="hidden" name="NOFORMATFILE" value="YES">
+<input type="hidden" name="TABLENAME" value="STICKYNOTE">
+<input type="hidden" name="X1">
+<input type="hidden" name="Y1">
+<input type="hidden" name="STABLENAME">
+<input type="hidden" name="SFORMNAME">
+<input type="hidden" name="USERID">
+<input type="hidden" name="DOCSERNO">
+<input type="hidden" name="RECDOCSERNO">
+<input type="hidden" name="PRIVATE">
+<input type="hidden" name="COMMENT">
+<input type="hidden" name="REMINDERDATETIME">
+<input type="hidden" name="BGCOLOR">
+<input type="hidden" name="NOTETYPE">
+<input type="hidden" name="TARGETUSER">
+<input type="hidden" name="TARGETDATE">
+<input type="hidden" name="TARGETCOMPLETE">
+<input type="hidden" name="COMMENTREPLY">
+<input type="hidden" name="CLIENTNUMBER">
+</div>
+</form>
+<form action="genfunc.exe" method="POST" target="gframepathway" name="formpathwayworkflow">
+<input type="hidden" name="FUNCTION" value="PULLDATA">
+<input type="hidden" name="SESSIONID" value="||SESSIONID||">
+<input type="hidden" name="ERROR" value="SUPRESS">
+<input type="hidden" name="JAVASCRIPT" value="MULTIARRAY">
+<input type="hidden" name="CALLBACKFRAME" value="window">
+<input type="hidden" name="SQL1" value="">
+<input type="hidden" name="IDENTIFIER1" value="X">
+<input type="hidden" name="POPULATEFUNCTION1" value="poppathwayworkflow">
+<input type="hidden" name="SQL2" value="">
+<input type="hidden" name="IDENTIFIER2" value="X">
+<input type="hidden" name="POPULATEFUNCTION2" value="poppathwaydetail">
+</form>
+<form method="POST" action="genfunc.exe" target="fvalidate" name="savesummation">
+  <input type="hidden" name="FUNCTION" value="SAVE">
+  <input type="hidden" name="SESSIONID" value="S||SESSIONID||">
+  <input type="hidden" name="TABLENAME" value="FORMMAINTENANCE">
+  <input type="hidden" name="DOCSERNO" value="||||">
+  <input type="hidden" name="FORMNAME" value="SummationFLBody||SP TRUEFORMNAME||">
+  <input type="hidden" name="FORMKEY" value="||||">
+  <input type="hidden" name="BRANCH" value="||LICENSEFOLDER||">
+  <input type="hidden" name="CONFIRMSCREEN" value="SAVECONFIRMSUMMATIONCONFIGURE">
+  <input type="hidden" name="VISITDT" value="||DATE||">
+  <input type="hidden" name="VISITTM" value="||TIME||">
+  <input type="hidden" name="FORMREVISIONNOTES" value="Managed by Configure Summation Wizard">
+  <input type="hidden" name="FORMCONTENT" value="||||">
+</form>
+<form action="genfunc.exe" method="POST" target="iframeformatter" name="gvtcreatecsvform" enctype="multipart/form-data">
+<input type="hidden" name="FUNCTION" value="CREATECSVFROMTABLE">
+<input type="hidden" name="SESSIONID" value="||SESSIONID||">
+<input type="hidden" name="OVERRIDEFRAME" value="window">
+<input type="hidden" name="HTMLTABLE" value="">
+<input type="hidden" name="OVERRIDEFILENAME" value="">
+</form>
+
+<form method="POST" action="genfunc.exe" target="iframeformatter" name="setAccentColorForm">
+  <input type="hidden" name="FUNCTION" value="BLANKFORM">
+  <input type="hidden" name="SESSIONID" value="S||SESSIONID||">
+  <input type="hidden" name="FORMNAME" value="SAVECONFIRMDONOTHING">
+  <input type="hidden" name="SUBMITTIME" value="||DATE||">
+  <input type="hidden" name="MYACCENTCOLOR" value="||PERMANENT,MYACCENTCOLOR||"> 
+  <input type="hidden" name="SETVALUE" value="PERMANENT|MYACCENTCOLOR"> 
+</form>
+<form method="POST" action="genfunc.exe" target="fvalidate" name="setDevOptions">
+  <input type="hidden" name="FUNCTION" value="BLANKFORM">
+  <input type="hidden" name="FORMNAME" value="DEVELOPMENTREDIRECTDEVTOOLS">
+  <input type="hidden" name="SESSIONID" value="||SESSIONID||">
+  <input type="hidden" name="SUBMITTIME" value="||DATE||">
+  <input type="hidden" name="FORMCONFIGURE" value="||FORMCONFIGURE||"> 
+  <input type="hidden" name="SETVALUE" value="FORMCONFIGURE"> 
+  <input type="hidden" name="FORMDEBUG" value="||FORMDEBUG||"> 
+  <input type="hidden" name="SETVALUE" value="FORMDEBUG">   
+  <input type="hidden" name="DEVELOPMENTTOOLS" value="||PERMANENT,DEVELOPMENTTOOLS||"> 
+  <input type="hidden" name="SETVALUE" value="PERMANENT|DEVELOPMENTTOOLS">   
+  <input type="hidden" name="AUDITSTATUS" value="||AUDITSTATUS||"> 
+  <input type="hidden" name="SETVALUE" value="AUDITSTATUS"> 
+  <input type="hidden" name="MENUDISPLAY" value="||MENUDISPLAY||"> 
+  <input type="hidden" name="SETVALUE" value="MENUDISPLAY">  
+</form>
+<form method="POST" action="genfunc.exe" target="fvalidate" name="chatgptform">
+  <input type="hidden" name="FUNCTION" value="PULLDATA">
+  <input type="hidden" name="ERROR" value="SUPPRESS">
+  <input type="hidden" name="SESSIONID" value="||SESSIONID||">
+  <input type="hidden" name="WEBSERVICE" value="CHATGPT">
+  <input type="hidden" name="JAVASCRIPT" value="MULTIARRAY">
+  <input type="hidden" name="POPULATEFUNCTION" value="popchatfix"> 
+  <input type="hidden" name="CHATGPTQUESTION" value=""> 
+</form>
+<form method="POST" action="genfunc.exe" target="iframeformatter" name="setFontForm">
+  <input type="hidden" name="FUNCTION" value="BLANKFORM">
+  <input type="hidden" name="SESSIONID" value="S||SESSIONID||">
+  <input type="hidden" name="FORMNAME" value="SAVECONFIRMDONOTHING">
+  <input type="hidden" name="SUBMITTIME" value="||DATE||">
+  <input type="hidden" name="THEMEFF" value="||PERMANENT,THEMEFF||"> 
+  <input type="hidden" name="SETVALUE" value="PERMANENT|THEMEFF"> 
+  <input type="hidden" name="THEMESZ" value="||PERMANENT,THEMESZ||"> 
+  <input type="hidden" name="SETVALUE" value="PERMANENT|THEMESZ">   
+</form>
+<script language="JavaScript">
+
+try {checklocalpath()} catch(e) {}
+
+</script>
+
+<div id="masterfooterspan" style="display: none"> </div>
+
+</body>
+</html>

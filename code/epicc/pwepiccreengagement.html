@@ -34,13 +34,16 @@ function startup() {
 
 		}
 	}
-            setrequire('Pathway_Date');
+
+    setrequire('TiedEnrollment'); 
+    setrequire('Pathway_Date');
     setrequire('reengagement_specialist');
-    setrequire('follow_up_form_reengagement')
-    setrequire('status_reengagement');
-    setrequire('TiedEnrollment');
-
-
+    setrequire('follow_up_form_reengagement');
+    setrequire('did_client_reengage');
+    // 'efforts_to_engage' does not work here since that variable is not in the html output
+    // a variable that does show in the output, like 'efforts_to_engage_agency_visit', will highlight the appropriate variables
+    setrequire('efforts_to_engage_agency_visit');
+    
 	checkhideall();
 
   if ( "||PWREQUIREDFIELDSTYLE||" === "" ) addEventListeners()
@@ -278,11 +281,21 @@ function validateform(scope='all') {
        f.TESTRIGHTANSWERS.value=cstrjis(right);
        f.TESTPERCENT.value=trimjis(formatnumberjis(right/total*100,2));
    }
-     if (!hiddenfield('Pathway_Date') && gvtfieldvalue('Pathway_Date')=='') {edesc=edesc+`Must specify a value for Pathway Date\n`; seterror("Pathway_Date");}
+    if (!hiddenfield('TiedEnrollment') && gvtfieldvalue('TiedEnrollment')=='') {edesc=edesc+`Must select an enrollment\n`; seterror("TiedEnrollment");}
+  if (!hiddenfield('Pathway_Date') && gvtfieldvalue('Pathway_Date')=='') {edesc=edesc+`Must specify a value for Pathway Date\n`; seterror("Pathway_Date");}
   if (!hiddenfield('reengagement_specialist') && gvtfieldvalue('reengagement_specialist')=='') {edesc=edesc+`Must specify a value for Re-Engagement Specialist Name\n`; seterror("reengagement_specialist");}
   if( !hiddenfield('follow_up_form_reengagement') && gvtfieldvalue('follow_up_form_reengagement')=='') {edesc=edesc+`Must specify a value for Follow Up Form Re-Engagement\n`; seterror("follow_up_form_reengagement");}
-  if( !hiddenfield('status_reengagement') && gvtfieldvalue('status_reengagement')=='') {edesc=edesc+`Must specify a value for Status Re-Engagement\n`; seterror("status_reengagement");}
-  if (!hiddenfield('TiedEnrollment') && gvtfieldvalue('TiedEnrollment')=='') {edesc=edesc+`Must select an enrollment\n`; seterror("TiedEnrollment");}
+  if( !hiddenfield('did_client_reengage') && gvtfieldvalue('did_client_reengage')=='') {edesc=edesc+`Must specify a value for Did Client Re-Engage?\n`; seterror("did_client_reengage");}
+  // identifies all efforts_to_engage variables
+  const effortsToEngage = document.querySelectorAll(
+    'input[name^="efforts_to_engage_"]'
+  );
+  if (!hiddenfield('efforts_to_engage_agency_visit') && 
+  // will check an array of checkboxes and return true if at least one checkbox is checked or false if none are checked
+  // There is a Not (!) in front of this logic so it reverses the output
+  ![...effortsToEngage].some(cb => cb.checked)
+  ) {edesc=edesc+`Must select at least one Effort to Engage\n`;  seterror("efforts_to_engage_agency_visit");
+  }
     return edesc;
 }
 
@@ -530,12 +543,21 @@ function updatesignatures(){
   </div> 
  <div class="entire">
     <div class="col12 fldPathway_Date qPathway_Date">
-    <div class="col12 fldPathway_Date qPathway_Date"><span class="qPathway_Date required-label">||PWRequiredFieldRequiredText||</span><span class="qPathway_Date required-field-label"><label class="label-top">||FIELDTAG Pathway_Date||Pathway Date||ENDFIELDTAG||</label></span><span class="qPathway_Date"><input type="text" name="Pathway_Date" size="8" value="||DATEJS||" class="jdatepicker"></span></div>
+    <div class="col12 fldPathway_Date qPathway_Date">
+      <span class="qPathway_Date required-label">||PWRequiredFieldRequiredText||</span>
+      <span class="qPathway_Date required-field-label">
+        <label class="label-top">||FIELDTAG Pathway_Date||Pathway Date||ENDFIELDTAG||</label></span>
+        <span class="qPathway_Date">
+          <input type="text" name="Pathway_Date" size="8" value="||DATEJS||" class="jdatepicker"></span></div>
      </div>
   </div>
   <div class="entire">
     <div class="col12 fldreengagement_specialist qreengagement_specialist">
-    <div class="col12 fldreengagement_specialist qreengagement_specialist"><span class="qreengagement_specialist"><label class="label-top">||FIELDTAG reengagement_specialist||Re-Engagement Coordinator||ENDFIELDTAG||</label></span><span class="qreengagement_specialist"><select size="1" name="reengagement_specialist" onchange="checkhideall()">
+    <div class="col12 fldreengagement_specialist qreengagement_specialist">
+      <span class="qreengagement_specialist required-label">
+        <label class="label-top">||FIELDTAG reengagement_specialist||Re-Engagement Coordinator||ENDFIELDTAG||</label></span>
+        <span class="qreengagement_specialist required-field-label">
+          <select size="1" name="reengagement_specialist" onchange="checkhideall()">
 <option value="||SELECT EMPLOYEENUMBER, [LASTNAME] & ', ' & [FIRSTNAME] & ' (' & EMPLOYEENUMBER & ')' FROM Q_HRFORM WHERE PRIVATEPROVIDER='^^PRIVATEPROVIDER^^' AND  EMPSTATUS='Active' AND DDEPICC='ON' AND DDREENGAGE='ON' ORDER BY LASTNAME,FIRSTNAME||">||CHOICETABLESQLD||</option>
 </select>
 </span></div>
@@ -543,27 +565,43 @@ function updatesignatures(){
   </div>
  <div class="entire">
     <div class="col12 fldfollow_up_form_reengagement qfollow_up_form_reengagement">
-    <div class="col12 fldfollow_up_form_reengagement qfollow_up_form_reengagement"><span class="qfollow_up_form_reengagement required-label">||PWRequiredFieldRequiredText||</span><span class="qfollow_up_form_reengagement required-field-label"><label class="label-top">||FIELDTAG follow_up_form_reengagement||Follow-Up Forms||ENDFIELDTAG||</label></span><span class="qfollow_up_form_reengagement"><input type="radio" name="follow_up_form_reengagement" value="Two Week" onclick="checkhideall()" >Two Week&nbsp;&nbsp;<input type="radio" name="follow_up_form_reengagement" value="Thirty Day" onclick="checkhideall()" >Thirty Day&nbsp;&nbsp;</span></div>
+    <div class="col12 fldfollow_up_form_reengagement qfollow_up_form_reengagement">
+      <span class="qfollow_up_form_reengagement required-label">
+        <label class="label-top">||FIELDTAG follow_up_form_reengagement||Follow-Up Forms||ENDFIELDTAG||</label></span>
+        <span class="qfollow_up_form_reengagement required-field-label">
+          <input type="radio" name="follow_up_form_reengagement" value="Two Week" onclick="checkhideall()" >Two Week&nbsp;&nbsp;
+          <input type="radio" name="follow_up_form_reengagement" value="Thirty Day" onclick="checkhideall()" >Thirty Day&nbsp;&nbsp;</span></div>
      </div>
   </div>
  <div class="entire">
     <div class="col12 flddid_client_reengage qdid_client_reengage">
-    <div class="col12 flddid_client_reengage qdid_client_reengage"><span class="qdid_client_reengage"><label class="label-top">||FIELDTAG did_client_reengage||Did Client Re-Engage?||ENDFIELDTAG||</label></span><span class="qdid_client_reengage"><input type="radio" name="did_client_reengage" value="Yes" onclick="checkhideall()" >Yes&nbsp;&nbsp;<input type="radio" name="did_client_reengage" value="No" onclick="checkhideall()" >No&nbsp;&nbsp;</span></div>
+    <div class="col12 flddid_client_reengage qdid_client_reengage">
+      <span class="qdid_client_reengage required-label">
+        <label class="label-top">||FIELDTAG did_client_reengage||Did Client Re-Engage?||ENDFIELDTAG||</label></span>
+        <span class="qdid_client_reengage required-field-label">
+          <input type="radio" name="did_client_reengage" value="Yes" onclick="checkhideall()" >Yes&nbsp;&nbsp;
+          <input type="radio" name="did_client_reengage" value="No" onclick="checkhideall()" >No&nbsp;&nbsp;</span></div>
      </div>
   </div>
  <div class="entire">
     <div class="col12 fldefforts_to_engage qefforts_to_engage">
-    <div class="col12 fldefforts_to_engage qefforts_to_engage"><span class="qefforts_to_engage"><label class="label-top">||FIELDTAG efforts_to_engage||Efforts to Engage||ENDFIELDTAG||</label></span><span class="qefforts_to_engage"><input type="checkbox" name="efforts_to_engage_agency_visit" value="ON" onclick="checkhideall()">Agency Visit&nbsp;&nbsp;<input type="checkbox" name="efforts_to_engage_community_visit" value="ON" onclick="checkhideall()">Community Visit&nbsp;&nbsp;<input type="checkbox" name="efforts_to_engage_letter" value="ON" onclick="checkhideall()">Letter Sent&nbsp;&nbsp;<input type="checkbox" name="efforts_to_engage_phone" value="ON" onclick="checkhideall()">Phone Communication&nbsp;&nbsp;<input type="checkbox" name="efforts_to_engage_other" value="ON" onclick="checkhideall()">Other&nbsp;&nbsp;</span></div>
+    <div class="col12 fldefforts_to_engage qefforts_to_engage">
+      <span class="qefforts_to_engage required-label">
+        <label class="label-top">||FIELDTAG efforts_to_engage||Efforts to Engage||ENDFIELDTAG||</label></span>
+        <span class="qefforts_to_engage required-field-label">
+          <input type="checkbox" name="efforts_to_engage_agency_visit" value="ON" onclick="checkhideall()">Agency Visit&nbsp;&nbsp;
+          <input type="checkbox" name="efforts_to_engage_community_visit" value="ON" onclick="checkhideall()">Community Visit&nbsp;&nbsp;
+          <input type="checkbox" name="efforts_to_engage_letter" value="ON" onclick="checkhideall()">Letter Sent&nbsp;&nbsp;
+          <input type="checkbox" name="efforts_to_engage_phone" value="ON" onclick="checkhideall()">Phone Communication&nbsp;&nbsp;
+          <input type="checkbox" name="efforts_to_engage_other" value="ON" onclick="checkhideall()">Other&nbsp;&nbsp;</span></div>
      </div>
   </div>
  <div class="entire">
     <div class="col12 fldnotes_reengagement qnotes_reengagement">
-    <div class="col12 fldnotes_reengagement qnotes_reengagement"><span class="qnotes_reengagement"><label class="label-top">||FIELDTAG notes_reengagement||Notes||ENDFIELDTAG||</label></span><span class="qnotes_reengagement"><textarea name="notes_reengagement" class="autoexpand"></textarea></span></div>
-     </div>
-  </div>
- <div class="entire">
-    <div class="col12 fldstatus_reengagement qstatus_reengagement">
-    <div class="col12 fldstatus_reengagement qstatus_reengagement"><span class="qstatus_reengagement required-label">||PWRequiredFieldRequiredText||</span><span class="qstatus_reengagement required-field-label"><label class="label-top">||FIELDTAG status_reengagement||Status||ENDFIELDTAG||</label></span><span class="qstatus_reengagement"><input type="radio" name="status_reengagement" value="Continue Re-Engagement" onclick="checkhideall()" >Continue Re-Engagement&nbsp;&nbsp;<input type="radio" name="status_reengagement" value="Client Terminated" onclick="checkhideall()" >Client Terminated&nbsp;&nbsp;</span></div>
+    <div class="col12 fldnotes_reengagement qnotes_reengagement">
+      <span class="qnotes_reengagement">
+        <label class="label-top">||FIELDTAG notes_reengagement||Notes||ENDFIELDTAG||</label></span>
+        <span class="qnotes_reengagement"><textarea name="notes_reengagement" class="autoexpand"></textarea></span></div>
      </div>
   </div>
 

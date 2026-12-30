@@ -4,6 +4,7 @@
     <meta name="GENERATOR" content="Microsoft FrontPage 4.0">
     <title>Case Note Detail</title>
     <meta name="Microsoft Border" content="none">
+    <link rel="stylesheet" href="css/PWstyles.css">
   </head>
 
   <script type="text/javascript" src="script/jquery.timepicker.js"></script>
@@ -777,6 +778,12 @@
       document.getElementById("SupervisorSectionHeader").value = "&nbsp;<b>DFCS No.:</b> "+includesvcn46+"";
       document.getElementById("SupervisorSectionInfo").innerHTML = document.getElementById("SupervisorSectionHeader").value;
       setbillable();
+
+      setrequire('TiedEnrollment');
+
+      if ( "||PWREQUIREDFIELDSTYLE||" === "" ) addEventListeners()
+      return functionreturnvalue;
+
       checkHideAll();
       if (""+includesvcn8+"" == "YES") {
         //              msgbox "We are using the billig module"
@@ -1070,9 +1077,224 @@
     
     }
 
+    function addEventListeners(){
+      // find all elements with required class and add event listener to 
+      // element or parent, depending on type
+      
+    
+      const eles = [...document.querySelectorAll(".required")]
+      eles.forEach( ele => {
+        //console.log( "ele:", ele, ele.type, ele.classList )
+        //console.log('testing = ', [...ele.classList].indexOf('pw-signaturepad') >= 0)
+        if ([...ele.classList].indexOf('pw-signaturepad') >= 0 ) {
+          ele.parentNode.parentNode.querySelector('canvas').addEventListener("mousedown", checkSignature)
+        }  else if ( ele.nodeName === "SPAN" ){
+          ele.addEventListener( "click", checkChecked )
+        } else if ( ele.type === "select-one" || ele.type === "select-multiple" ) {
+          ele.addEventListener( "change", checkTextOrSelect )
+        } else if ( ele.type === "file" ) {
+          ele.addEventListener( "change", checkFiles )
+        } else if ( ele.type === "date" ) {
+          ele.addEventListener( "change", checkValidDate )
+        } else if ( ele.type === "time" ) {
+          ele.addEventListener( "change", checkValidTime )
+        } else if ( ele.classList.contains("jdatepicker") ) {
+          // do nothing - function in footer that validates dates and times      
+        } else {
+          ele.addEventListener( "keyup", checkTextOrSelect )
+        }
+      })
+
+    }
+
+    function checkValidTime( evt ){
+      //console.log( "checkValidTime() needs to be written" )
+    }
+    function checkValidDate( evt ){
+      const eleTarget = evt.target
+      const inpDate = eleTarget.value
+      let dt = new Date( inpDate );
+      const isValid= inpDate !== "" && dt instanceof Date && !isNaN(dt);
+      isValid ? eleTarget.classList.add("d-none") : eleTarget.classList.remove("d-none") 
+    }
+    function checkAnyMissing(){
+      const numMissing  = document.querySelectorAll(".missing").length;
+      const msgDiv = document.querySelector("#divMissingMessage");
+      
+      if (msgDiv) {
+        msgDiv.classList.toggle("d-none", numMissing === 0);
+      }
+      // numMissing === 0 ? document.querySelector("#divMissingMessage").classList.add("d-none") : document.querySelector("#divMissingMessage").classList.remove("d-none") 
+    }
+    function checkFiles( evt ){
+      const eleTarget = evt.target
+      eleTarget.files.length > 0 ? eleTarget.classList.remove("missing") : eleTarget.classList.add("missing")
+      checkAnyMissing()
+    }
+    function checkChecked( evt ){
+      const eleTarget = evt.target
+      if ( eleTarget.type !== "radio" && eleTarget.type !== "checkbox" ) return
+      const eleSpan = eleTarget.parentElement
+      eleSpan.querySelectorAll("input:checked").length > 0 ? eleSpan.classList.remove("missing") : eleSpan.classList.add("missing")
+      checkAnyMissing()
+    }
+    function checkTextOrSelect( evt ){
+      const eleTarget = evt.target
+      eleTarget.value !== "" ? eleTarget.classList.remove("missing") : eleTarget.classList.add("missing")
+      checkAnyMissing()
+    }
+    function checkSignature( evt ){
+      const eleTarget = evt.target
+      eleTarget.value !== "" ? eleTarget.parentNode.parentNode.classList.remove("missing") : eleTarget.parentNode.parentNode.classList.add("missing")
+      checkAnyMissing()
+    }
+
+    function setrequire( fname ) {
+      //console.log( 'PWREQUIREDFIELDSTYLE = ', "||PWREQUIREDFIELDSTYLE||" === "" ? "default" : "alternative" )
+      if ( "||PWREQUIREDFIELDSTYLE||" !== "" ) {
+        $(".span"+fname).addClass("required");
+        // add some classes for styling
+        document.querySelectorAll('span.required-label').forEach(ele => ele.parentNode.classList.add('parent-required'));
+        document.querySelectorAll('span.required-label').forEach(ele => ele.parentNode.parentNode.classList.add('grandparent-required'));    
+        return
+      }
+        
+      // check if input is type checkbox or radio, if so, apply class to parent node
+      const ele = document.querySelector(`[name=${fname}]`)
+      if ( ele.type === 'radio' || ele.type === 'checkbox') {
+        ele.parentElement.classList.add('required')
+      } else { 
+        // apply class directly to input 
+        ele.classList.add('required')
+      }
+      
+      // check for required signature pads
+      if ([...document.querySelector(`[name=${fname}]`).classList].every(value => ['required', 'pw-signaturepad'].includes(value))) {
+        document.querySelectorAll('.pw-signaturepad.required').forEach(ele => ele.parentNode.parentNode.querySelector('[id^=sigspan]').classList.add('required'))
+        return;
+      }   
+    }
+
+    function resetallflags() {
+      document.querySelectorAll('.missing').forEach(ele => ele.classList.remove('missing'))
+      document.querySelector("#divMissingMessage")?.classList.add("d-none");
+      // document.querySelector("#divMissingMessage").classList.add("d-none")
+    }
+
+    function seterror(fname) {
+      const ele = document.querySelector(`[name=${fname}]`)
+      if('||PWREQUIREDFIELDSTYLE||'==='') {
+        // check if input is type checkbox or radio, if so, apply class to parent node
+        if ( ele.type === 'radio' || ele.type === 'checkbox') {
+          ele.parentElement.classList.add('missing')      
+        } else { 
+          // apply class directly to input 
+          ele.classList.add('missing')
+        }
+      } else {
+        // navigate to grandparent and add class there - easier to style from grandparent > parent > children
+        ele.parentElement.parentElement.parentElement.classList.add('missing')   
+        // update text on tag for missing fields
+        document.querySelectorAll('.grandparent-required.missing span.required-label').forEach (ele => ele.textContent ="||PWRequiredFieldMissingText||")
+      }  
+      // check for required signature pads
+      if ( [...ele.classList].indexOf('pw-signaturepad') >= 0) {     
+        document.querySelectorAll('.pw-signaturepad.required').forEach(ele => ele.parentNode.parentNode.querySelector('[id^=sigspan]').classList.add('missing'))
+        return;
+      }  
+    }
+
+    function validateform(scope='all') {
+
+      resetallflags();
+      let edesc="";
+      if(scope=='all') {
+        // signature verification
+        try {edesc=verifysignatures()
+          } catch(e) {}  
+      }
+      
+      // now score test if present...
+      f=document.forms[0];
+      total=0.0;
+      right=0.0;
+      for (xx=0; xx<f.elements.length; xx++) {
+          gg=f.elements[xx].name;
+          if (rightjis(gg,10)=="_GVTANSWER") {
+              total=total+1.0;
+              hh=f.elements[xx].value;
+              if (numericjis(hh)) {hh=cintjis(hh)} else {hh=0}
+              gg=f.elements[leftjis(gg,lenjis(gg)-10)];
+              typ="";
+              try {
+                typ = gg.type;
+              } catch(e) {return}
+              if (typ==undefined) {typ=gg[0].type}
+              if (typ=="radio") {
+                if (gg[hh-1].checked) {right=right+1.0;}
+              } else {
+        //       if (gg.selectedIndex==0) {edesc=edesc+"Question "+cstrjis(total)+" has not been answered.\n";}
+                if (gg.selectedIndex==hh) {right=right+1.0;}
+              }
+          }
+      }
+      if (total!=0) {
+          f.TESTTOTALANSWERS.value=cstrjis(total);
+          f.TESTRIGHTANSWERS.value=cstrjis(right);
+          f.TESTPERCENT.value=trimjis(formatnumberjis(right/total*100,2));
+      }
+        if (!hiddenfield('TiedEnrollment') && gvtfieldvalue('TiedEnrollment')=='') {edesc=edesc+`Must specify a value for Pathway Assignment\n`; seterror("TiedEnrollment");}
+        return edesc;
+    }
+
+    function gvtfieldvalue(fldname) {
+      var og=document.forms[0].elements[fldname];
+      var olen=og.length;
+      var oval=og.value;
+      oflen=-1;
+      try { 
+        oflen=$('[name="'+fldname+'"]')[0].files.length;
+      } catch(e) {}
+      if (oflen==undefined) {oflen=-1}
+      if (oflen==0 && "||DOCSERNO||"!="") {return "X"}  // return a value if edited record
+      if (oflen==0) {return ""}  // return empty value if no file specified
+      if (oflen>0) {return "X"}  // return dummy value to indicate we have a file.
+      if (oval==undefined) {oval=""}
+      if (olen==undefined) {return oval} 
+      var oval="";
+      for (x=0; x<olen; x++) {
+          if (og[x].checked || og[x].selected) {
+            var tval=og[x].value;
+            if (tval!="") {
+              if (oval!="") {oval=oval+","}
+              oval=oval+og[x].value;
+            }
+          }
+      }
+      return oval;
+    }
+
+
+    function hiddenfield(g) {
+      h="";
+      try {
+        h=document.forms[0].elements[g][0];
+        if (h==undefined) {h=document.forms[0].elements[g];}
+        } catch(e) {h=document.forms[0].elements[g]}
+        while (!(h==undefined)) {
+            var gg="";
+            try {gg=h.style.display;} catch(e) {}
+            if (ucasejis(gg)=="NONE") {
+                return true;
+            }
+            h=h.parentElement;
+        }
+        return false;
+    }
+
   </script>
 
-  <script language="JavaScript" src="script/IncludeCaseNoteDetailV33.js">
+  <script language="JavaScript" src="script/IncludeCaseNoteDetailv34.js">
   </script>
 
   <script language="VBScript">
@@ -1159,7 +1381,7 @@
               </div>
               <div class="col9 qTiedEnrollment">
                 <span class="qTiedEnrollment">
-                  <select size="1" name="TiedEnrollment" onchange="checkhideall()">
+                  <select size="1" name="TiedEnrollment" onchange="checkHideAll()">
                     <option value="||select pc.docserno, p.pathwayname + ' - ' + CONVERT(VARCHAR(20),pc.STARTDATE,101) + case when pc.enddate is null then ' - No End Date' else ' - '+CONVERT(VARCHAR(20),pc.ENDDATE,101) end from pathway p,pathwayclient pc where pc.parentdocserno=p.docserno and p.docrevno=' 0 ' and pc.docrevno=' 0 ' and pc.clientnumber = '^^CLIENTNUMBER^^' ORDER BY pc.STARTDATE||">||CHOICETABLESQLD||</option>
                   </select>
                 </span>
@@ -1915,7 +2137,16 @@
   </div>
 
     ||STARTSTRIP||
-    <div align="center" id="_gvtSignature"><input type="button" name="_SUBBTTN1" id="_SUBBTTN1" onclick="submititstayopen()" value="Quick Save" /> <input type="button" name="_SUBBTTN" id="_SUBBTTN" onclick="submitit()" value="Save/Close" /> <input type="button" name="_SUBBTTN2" id="_SUBBTTN2" onclick="closeit()" value="Close/No Save" /> <span id="_gvtScheduleButton"><input type="button" name="_B3" id="_B3" onclick="scheduleit()" value="Schedule" /></span> <span id="DeleteMsg">&nbsp;</span><input type="button" name="_B2" id="_B2" onclick="deleteit()" value="Delete" style="display:none" /> <span style="display: none"><input type="button" name="_B4" id="_B4" onclick="unlockit()" value="Back out Billing and Unlock" style="display: none" /></span><br />
+    <div align="center" id="_gvtSignature">
+      <!-- <input type="button" name="_SUBBTTN1" id="_SUBBTTN1" onclick="submititstayopen()" value="Quick Save" />  -->
+      <input type="button" name="_SUBBTTN" id="_SUBBTTN" onclick="submitit()" value="Save/Close" /> 
+      <input type="button" name="_SUBBTTN2" id="_SUBBTTN2" onclick="closeit()" value="Close/No Save" /> 
+      <span id="_gvtScheduleButton">
+        <input type="button" name="_B3" id="_B3" onclick="scheduleit()" value="Schedule" /></span> 
+        <span id="DeleteMsg">&nbsp;</span>
+        <input type="button" name="_B2" id="_B2" onclick="deleteit()" value="Delete" style="display:none" /> 
+        <span style="display: none">
+          <input type="button" name="_B4" id="_B4" onclick="unlockit()" value="Back out Billing and Unlock" style="display: none" /></span><br />
       <font size="1">||Signatures||<br />
       </font>
       <span id="LockVerbage"><b><font color="#ff0000" size="3">&nbsp;||FIELDTAG Signature||To Lock This Case Note, Enter Your Password Here :||ENDFIELDTAG||</font></b></span><br />

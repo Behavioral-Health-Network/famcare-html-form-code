@@ -1447,7 +1447,7 @@
                 </select>&nbsp;||CONFIGURE SERVICEFORMSERVICES||</li>
 
               <li><strong>||FIELDTAG ContactType||Type of Contact||ENDFIELDTAG|| : </strong><select size="1" name="ContactType" onchange="checkHideAll()">
-                <option value="||Select Code, Description From ContactType Where (Status='Active' or Status='' or Status='1' or Code='^^FIELDVALUE CONTACTTYPE^^') and privateprovider='^^PRIVATEPROVIDER^^' Order By Description||" selected="selected">||CHOICETABLESQLD||</option>
+                <option value="||Select Code, Description From ContactType Where (Status='Active' or Status='' or Status='1' or Code='^^FIELDVALUE CONTACTTYPE^^') and case_notes='1' Order By Description||" selected="selected">||CHOICETABLESQLD||</option>
                 </select>&nbsp;||CONFIGURE CONTACTTYPE||</li>
             </ul>
             <ul>
